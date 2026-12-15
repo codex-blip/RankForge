@@ -1,0 +1,7 @@
+# Only pyproject.toml, uv.lock, src/ and the serving requirements script are needed in the image.
+*
+!pyproject.toml
+!uv.lock
+!src/
+!scripts/serve_requirements.sh
+src/**/__pycache__

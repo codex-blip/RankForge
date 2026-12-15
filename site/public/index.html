@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RankForge: puts the right product first in shop search</title>
+<meta name="description" content="A small AI model that re-orders shop search results so the right products come first: the top result is right in 75% of searches, against 63% for keyword search, on Amazon's public shopping benchmark. Real examples and code.">
+<meta name="theme-color" content="#fbf8f1">
+<link rel="canonical" href="https://shoprank-jasirjru.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RankForge">
+<meta property="og:url" content="https://shoprank-jasirjru.vercel.app/">
+<meta property="og:title" content="RankForge: puts the right product first in 3 of 4 shop searches">
+<meta property="og:description" content="A small AI model that re-orders shop search results. Right product at #1 in 75% of searches vs 63% for keyword search, on Amazon's public shopping benchmark. Real examples and code.">
+<meta property="og:image" content="https://shoprank-jasirjru.vercel.app/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="RankForge: right product first in 75% of searches, against 63% for keyword search">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shoprank-jasirjru.vercel.app/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,wght@0,400..600;1,400&display=swap">
+<style>/* RankForge project page. World: an examiner's marking sheet. Paper ground, pencil for the baseline,
+   ink for RankForge, examiner red for marks and grades. Phone first. */
+:root {
+  --paper: #fbf8f1;
+  --paper-deep: #f3eee2;
+  --rule: #e4ddcc;
+  --margin: #e8b4ad;
+  --ink: #1d1b16;
+  --ink-soft: #3d3a33;
+  --pencil: #5d5952;
+  --red: #b3261e;
+  --red-soft: #f6dcd7;
+  --highlight: #fbe8b8;
+  --blue: #1f3a8a;
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --gutter: 1.25rem;
+  --line: 1.75rem;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  /* ruled exam paper: faint horizontal lines on the baseline grid */
+  background-image: linear-gradient(to bottom, transparent calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px));
+  background-size: 100% var(--line);
+  color: var(--ink);
+  font: 400 1.0625rem/var(--line) var(--serif);
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--red-soft); color: var(--ink); }
+a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { color: var(--red); }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 2px; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: var(--gutter); top: -3rem; background: var(--ink); color: var(--paper); padding: 0.25rem 0.75rem; z-index: 10; }
+.skip:focus { top: 0.5rem; }
+
+/* The sheet: a red margin rule down the left, like exam paper */
+.sheet { position: relative; max-width: 72rem; margin: 0 auto; padding: 0 var(--gutter) 3.5rem calc(var(--gutter) + 0.75rem); }
+.sheet::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0.75rem; width: 1px; background: var(--margin); }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.875rem 0; }
+.brand { font: 600 1.125rem/1 var(--serif); letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+.toplinks { display: flex; gap: 0.75rem; font-size: 0.9375rem; }
+.toplinks a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.25rem; }
+
+/* Opening */
+.intro { padding: 1.75rem 0 2.25rem; max-width: 46rem; }
+h1 {
+  font: 500 clamp(1.875rem, 4.2vw, 3rem)/1.08 var(--serif);
+  letter-spacing: -0.025em;
+  margin: 0 0 1.25rem;
+  text-wrap: balance;
+}
+/* The two grades, written in the margin like an examiner's score */
+.score { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1.25rem; row-gap: 0.5rem; margin: 0 0 0.75rem; }
+.score .pair { display: inline-flex; align-items: baseline; gap: 0.5rem; white-space: nowrap; }
+.score .num { font: 500 clamp(2rem, 5vw, 2.75rem)/1 var(--mono); letter-spacing: -0.04em; }
+.score .num-ours { color: var(--red); padding: 0.35rem 0.75rem; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--red); }
+.score .num-base { color: var(--pencil); font-size: clamp(1.5rem, 3.6vw, 2rem); }
+.score-label { font-size: 1rem; color: var(--ink-soft); }
+.lede { font-size: 1.1875rem; line-height: 1.6; color: var(--ink-soft); max-width: 38rem; margin: 0 0 1.5rem; text-wrap: pretty; }
+.proof { margin: 0 0 1.5rem; padding: 0.625rem 0.875rem; max-width: 38rem; background: var(--highlight); border-radius: 3px; font-size: 1rem; line-height: 1.55; }
+.proof .q { font-size: 1rem; }
+@media (min-width: 900px) { .proof { margin: 1rem 0 0; } }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0 0 1.25rem; }
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.5rem 1.125rem;
+  font: 500 1rem/1.2 var(--serif); text-decoration: none; border-radius: 3px; transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.btn svg { width: 1.125rem; height: 1.125rem; fill: currentColor; }
+.btn-primary { background: var(--ink); color: var(--paper); box-shadow: 0 1px 2px rgb(29 27 22 / 0.25), 0 6px 14px -6px rgb(29 27 22 / 0.45); }
+.btn-primary:hover { background: var(--red); color: #fff; }
+.btn-ghost { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: rgb(251 248 241 / 0.8); }
+.btn-ghost:hover { color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+.nowrap { white-space: nowrap; }
+.skills { font: 400 0.875rem/1.6 var(--mono); color: var(--pencil); margin: 0; letter-spacing: -0.01em; }
+.byline { font-size: 0.9375rem; color: var(--pencil); margin: 0.5rem 0 0; }
+
+/* Section headings are claims */
+h2 { font: 500 clamp(1.5rem, 3.6vw, 2.125rem)/1.15 var(--serif); letter-spacing: -0.02em; margin: 3.5rem 0 0.75rem; max-width: 44rem; text-wrap: balance; }
+.section-lede { max-width: 40rem; color: var(--ink-soft); margin: 0 0 1.25rem; text-wrap: pretty; }
+
+/* Legend of examiner marks */
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.375rem 1.25rem; padding: 0; margin: 0 0 1.25rem; font-size: 0.9375rem; color: var(--ink-soft); }
+.legend li { display: inline-flex; align-items: center; gap: 0.375rem; }
+
+.mark { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: var(--red); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.mark-complement, .mark-irrelevant { stroke-width: 2; opacity: 0.85; }
+
+/* Answer cards: paper slips with real depth (a small stack behind each), tilting gently toward the pointer */
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 0.9rem; margin: 0.5rem 0 1.75rem; perspective: 1000px; }
+.card {
+  --rx: 0deg; --ry: 0deg; --lift: 0px;
+  position: relative; display: flex; flex-direction: column; gap: 0.45rem; min-height: 2.75rem; padding: 0.95rem 1rem 1.05rem;
+  color: var(--ink); text-decoration: none; background: none; border-radius: 10px; isolation: isolate;
+  transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));
+  transition: transform 0.35s var(--ease);
+}
+/* ::after is the front sheet (it carries the paper and the shadow); ::before is a second sheet peeking out behind */
+.card::before, .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card::after { z-index: -1; background: #fffdf8; transition: box-shadow 0.35s var(--ease);
+  box-shadow: 0 0 0 1px rgb(29 27 22 / 0.08), 0 1px 2px rgb(29 27 22 / 0.08), 0 12px 24px -14px rgb(29 27 22 / 0.45); }
+.card::before { z-index: -2; background: #efe8da; transform: translate(5px, 6px) rotate(1.4deg); box-shadow: 0 0 0 1px rgb(29 27 22 / 0.08); }
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.card-suit { font: 600 0.6875rem/1 var(--serif); text-transform: uppercase; letter-spacing: 0.09em; color: var(--pencil); }
+.card-query { font: 600 1rem/1.25 var(--mono); letter-spacing: -0.03em; overflow-wrap: break-word; }
+.card-grades { display: flex; align-items: center; gap: 0.45rem; margin-top: 0.1rem; font: 500 0.9375rem/1 var(--mono); font-variant-numeric: tabular-nums; }
+.card-from { color: var(--pencil); }
+.card-arrow { color: var(--pencil); font-size: 0.8125rem; }
+.card-to { color: var(--red); font-size: 1.125rem; font-weight: 600; padding: 0.3rem 0.45rem; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--red); }
+.card-story { font-size: 0.875rem; line-height: 1.35; color: var(--ink-soft); }
+.card-flag { font: 600 0.6875rem/1.2 var(--serif); color: var(--red); padding: 0.15rem 0.45rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--red); }
+.card.is-failure .card-to { color: var(--pencil); box-shadow: inset 0 0 0 1.5px var(--pencil); }
+.card:hover { --lift: -5px; }
+.card:hover::after { box-shadow: 0 0 0 1px rgb(29 27 22 / 0.12), 0 2px 4px rgb(29 27 22 / 0.1), 0 22px 32px -16px rgb(29 27 22 / 0.5); }
+.card[aria-selected="true"] { --lift: -7px; }
+.card[aria-selected="true"]::after { box-shadow: 0 0 0 2px var(--ink), 0 2px 4px rgb(29 27 22 / 0.12), 0 24px 34px -16px rgb(29 27 22 / 0.55); }
+.card:focus-visible { outline: 3px solid var(--red); outline-offset: 5px; }
+@media (max-width: 639px) {
+  .card { padding: 0.75rem 0.8rem 0.85rem; gap: 0.35rem; }
+  .card-query { font-size: 0.875rem; }
+  .card-story { font-size: 0.8125rem; }
+  .card-grades { font-size: 0.8125rem; }
+  .card-to { font-size: 0.9375rem; }
+}
+@media (min-width: 640px) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .cards { gap: 1.5rem 1.25rem; } }
+@media (prefers-reduced-motion: reduce) { .card, .card:hover, .card[aria-selected="true"] { transition: none; transform: none; } }
+
+/* One example: the marked sheet */
+.example { background: var(--paper); box-shadow: 0 1px 1px rgb(29 27 22 / 0.06), 0 12px 32px -18px rgb(29 27 22 / 0.35); border-radius: 4px; padding: 1.25rem 1rem 1rem; margin-bottom: 1rem; }
+.example-head { margin-bottom: 1rem; }
+.query { font-size: 1rem; color: var(--pencil); margin: 0; }
+.q { font: 500 1.25rem/1.4 var(--mono); color: var(--ink); quotes: "\201C" "\201D"; letter-spacing: -0.02em; }
+.fix { margin: 0.25rem 0 0; color: var(--red); font-style: italic; }
+.fix .q { color: var(--red); font-style: normal; font-size: 1.0625rem; }
+.note { margin: 0.5rem 0 0; font-style: italic; color: var(--ink-soft); max-width: 44rem; }
+
+.switch { display: none; }
+.columns { display: grid; gap: 1.5rem; }
+.col-title { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font: 600 1rem/1.3 var(--serif); margin: 0 0 0.5rem; }
+.col-bm25 .col-title { color: var(--pencil); }
+
+/* The grade, circled in red ink */
+.grade { font: 500 1.0625rem/1 var(--mono); padding: 0.45rem 0.55rem; border-radius: 50%; letter-spacing: -0.03em; }
+.grade-rankforge { color: var(--red); box-shadow: inset 0 0 0 2px var(--red); }
+.grade-bm25 { color: var(--pencil); box-shadow: inset 0 0 0 1.5px var(--pencil); }
+
+.list { list-style: none; margin: 0; padding: 0; }
+.row { position: relative; display: grid; grid-template-columns: 1.5rem 1.25rem 1fr; align-items: start; column-gap: 0.625rem; padding: 0.5rem 0.375rem; border-bottom: 1px solid var(--rule); line-height: 1.4; }
+.row .pos { font: 400 0.875rem/1.5rem var(--mono); color: var(--pencil); text-align: right; }
+.row .mark { margin-top: 0.125rem; }
+.row .title { font-size: 0.96875rem; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.list-bm25 .title { color: var(--ink-soft); }
+.row.is-exact { background: linear-gradient(to right, var(--highlight), rgb(251 232 184 / 0.35)); }
+.more { font-size: 0.875rem; color: var(--pencil); margin: 0.5rem 0 0 2.125rem; font-style: italic; }
+
+.example.is-failure { box-shadow: inset 0 0 0 2px var(--red-soft), 0 12px 32px -18px rgb(29 27 22 / 0.35); }
+
+/* Phone with JavaScript: one list at a time, switch between them */
+@media (max-width: 899px) {
+  .js .switch { display: inline-flex; margin: 0 0 0.75rem; padding: 3px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--ink); }
+  .js .switch button { font: 500 0.9375rem/1 var(--serif); min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; }
+  .js .switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .js .columns { display: block; }
+  .js [data-mode="rankforge"] .col-bm25, .js [data-mode="bm25"] .col-rankforge { display: none; }
+}
+
+@media (min-width: 900px) {
+  :root { --gutter: 2.5rem; }
+  body { font-size: 1.125rem; }
+  .sheet::before { left: 1.5rem; }
+  .intro { padding: 1.75rem 0 0.5rem; max-width: none; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 3.5rem; align-items: start; }
+  .intro h1 { grid-column: 1 / -1; max-width: 56rem; }
+  .intro .lede-block { grid-column: 1; grid-row: 2; }
+  .intro-side { grid-column: 2; grid-row: 2; padding-top: 0.5rem; }
+  .intro .lede { margin: 0; }
+  .example { padding: 1.75rem 2rem 1.5rem; }
+
+  .columns { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+  .example-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0 2.5rem; align-items: end; }
+  .example-head .note { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+}
+
+/* Results: a ruler from 0.80 to 0.90 */
+.results { width: 100%; max-width: 52rem; border-collapse: collapse; font-size: 0.96875rem; }
+.results th, .results td { text-align: left; padding: 0.5rem 0.5rem 0.5rem 0; border-bottom: 1px solid var(--rule); vertical-align: middle; font-weight: 400; }
+.results thead th { white-space: nowrap; font: 500 0.8125rem/1.2 var(--mono); color: var(--pencil); border-bottom: 1px solid var(--ink); }
+.results .value { font-family: var(--mono); font-variant-numeric: tabular-nums; width: 4.5rem; }
+.results .track { width: 38%; }
+.track-head { display: none; }
+.bar { display: block; height: 0.5rem; width: var(--w); background: var(--pencil); border-radius: 0 2px 2px 0; }
+.result.is-ours th, .result.is-ours .value { color: var(--red); font-weight: 600; }
+.result.is-ours .bar { background: var(--red); }
+@media (min-width: 640px) {
+  .track-head { display: table-cell; }
+  .track-head span { display: inline-block; width: 50%; font-variant-numeric: tabular-nums; }
+  .track-head span:last-child { width: 0; text-align: right; position: relative; left: -2.5rem; }
+}
+@media (max-width: 639px) { .results .track { display: none; } }
+
+/* Five-system scoreboard under each example */
+.board { margin: 0 0 1.25rem; }
+.board-title { font-size: 0.875rem; color: var(--pencil); margin: 0 0 0.5rem; }
+.board ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.5rem; }
+.board-item { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem 0.75rem; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--rule); background: var(--paper); }
+.board-name { font-size: 0.875rem; line-height: 1.3; color: var(--ink-soft); }
+.board-size { display: block; font: 400 0.75rem/1.3 var(--mono); color: var(--pencil); }
+.board-score { font: 500 1.25rem/1 var(--mono); letter-spacing: -0.03em; color: var(--pencil); font-variant-numeric: tabular-nums; }
+.board-item.is-ours { box-shadow: inset 0 0 0 2px var(--red); }
+.board-item.is-ours .board-score { color: var(--red); }
+.board-item.is-best .board-score::after { content: "best"; margin-left: 0.4rem; font: 400 0.75rem/1 var(--serif); color: var(--ink-soft); }
+
+/* Known-item searches */
+.known { max-width: 44rem; }
+.known .count { display: block; font: 400 0.8125rem/1.4 var(--mono); color: var(--pencil); }
+.known .ours { color: var(--red); font-weight: 600; }
+
+/* How it works: margin notes */
+.steps { counter-reset: step; list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; max-width: 60rem; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 2rem 1fr; column-gap: 0.75rem; }
+.steps li::before { content: counter(step); font: 500 1.25rem/1.4 var(--mono); color: var(--red); }
+.steps strong { font-weight: 600; }
+@media (min-width: 900px) { .steps { grid-template-columns: 1fr 1fr; column-gap: 3rem; } }
+
+.limits { max-width: 46rem; padding-left: 1.25rem; margin: 0; }
+.limits li { margin-bottom: 0.5rem; }
+.limits li::marker { color: var(--red); }
+
+/* Layer 2: folded shut, for engineers who want the exact method */
+.engineers { margin-top: 3.5rem; max-width: 52rem; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
+.engineers summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.25rem; font: 500 1.25rem/1.3 var(--serif); }
+.engineers summary::-webkit-details-marker { display: none; }
+.engineers summary::after { content: "+"; font: 400 1.5rem/1 var(--mono); color: var(--red); transition: transform 0.3s var(--ease); }
+.engineers[open] summary::after { transform: rotate(45deg); }
+.engineers summary:hover { color: var(--red); }
+.engineers ul { margin: 0 0 1.5rem; padding-left: 1.25rem; font-size: 0.96875rem; color: var(--ink-soft); }
+.engineers li { margin-bottom: 0.5rem; }
+.engineers li::marker { color: var(--red); }
+@media (prefers-reduced-motion: reduce) { .engineers summary::after { transition: none; } }
+
+footer { margin-top: 4rem; padding-top: 1.25rem; border-top: 1px solid var(--ink); font-size: 0.9375rem; color: var(--ink-soft); }
+footer p { margin: 0 0 0.5rem; max-width: 52rem; }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sheet">
+<header class="topbar">
+  <a class="brand" href="#top" id="top">RankForge</a>
+  <nav class="toplinks" aria-label="Project links"><a href="https://github.com/jasirjru/shoprank">Code</a><a href="https://huggingface.co/jasirjru/shoprank-reranker-minilm-int8">Model files</a></nav>
+</header>
+<main id="main">
+<section class="intro" aria-labelledby="headline">
+  <h1 id="headline">Puts the right product first in 3 of 4 shop searches</h1>
+  <div class="lede-block">
+  <p class="score"><span class="pair"><span class="num num-ours">75%</span><span class="score-label">RankForge</span></span><span class="pair"><span class="num num-base">63%</span><span class="score-label">plain keyword search</span></span></p>
+  <p class="lede">Share of searches where the top result is exactly what was asked for, on Amazon's public shopping-search test (8,956 searches). RankForge is a small AI model that re-orders search results so the products people want come first. It runs on a laptop CPU, no GPU needed.</p>
+  <p class="proof">Example: search <q class="q">ps5</q>. In keyword search, the first right product is number 4. RankForge puts 7 right products first. <a class="nowrap" href="#ex-0">See both lists</a></p>
+  </div>
+  <div class="intro-side">
+  <div class="actions">
+      <a class="btn btn-primary" href="https://github.com/jasirjru/shoprank"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>See the code on GitHub</a>
+      <a class="btn btn-ghost" href="https://huggingface.co/jasirjru/shoprank-reranker-minilm-int8">Get the model on Hugging Face</a>
+    </div>
+    <p class="skills">Python · PyTorch · FastAPI · Docker · ML ranking</p>
+    <p class="byline">Based on <a href="https://github.com/jasirjru/shoprank">ShopRank</a> by <a href="https://jasirjru-portfolio.vercel.app">Jasir Abdul Hameed</a></p>
+  </div>
+</section>
+
+<section aria-labelledby="examples-title">
+  <h2 id="examples-title">See it work</h2>
+  <p class="section-lede">Real searches for phones, consoles, laptops, earbuds and fridges that the model never saw while learning, hand-picked: clear wins and one honest failure. Each also shows two big ready-made AI rerankers on the same search. Over all 8,956 test searches, RankForge ranks better than keyword search on 65% and worse on 33%. Ticks and crosses come from Amazon&#39;s human reviewers.</p>
+  <ul class="legend" aria-label="Marks are Amazon's human labels"><li><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span>Right product</span></li><li><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span>Good alternative</span></li><li><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span>Goes with it</span></li><li><svg class="mark mark-irrelevant" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Wrong product</span></li></ul>
+  <nav class="tabs cards" role="tablist" aria-label="Example searches"><a class="tab card" id="tab-0" href="#ex-0" role="tab" aria-selected="true" aria-controls="ex-0"><span class="card-top"><span class="card-suit">Consoles</span></span><span class="card-query">ps5</span><span class="card-grades"><span class="card-from">0.65</span><span class="card-arrow" aria-hidden="true">→</span><span class="sr"> keyword search, then RankForge </span><span class="card-to">0.99</span></span><span class="card-story">PS4 games → the PS5</span></a><a class="tab card" id="tab-1" href="#ex-1" role="tab" aria-selected="false" aria-controls="ex-1"><span class="card-top"><span class="card-suit">Audio & home</span></span><span class="card-query">apple airpods without case</span><span class="card-grades"><span class="card-from">0.47</span><span class="card-arrow" aria-hidden="true">→</span><span class="sr"> keyword search, then RankForge </span><span class="card-to">0.99</span></span><span class="card-story">Understands “without case”</span></a><a class="tab card" id="tab-2" href="#ex-2" role="tab" aria-selected="false" aria-controls="ex-2"><span class="card-top"><span class="card-suit">Phones</span></span><span class="card-query">galaxy s9 plus</span><span class="card-grades"><span class="card-from">0.61</span><span class="card-arrow" aria-hidden="true">→</span><span class="sr"> keyword search, then RankForge </span><span class="card-to">0.99</span></span><span class="card-story">Cases → the phones</span></a><a class="tab card" id="tab-3" href="#ex-3" role="tab" aria-selected="false" aria-controls="ex-3"><span class="card-top"><span class="card-suit">Tablets & laptops</span></span><span class="card-query">ipad mini four</span><span class="card-grades"><span class="card-from">0.47</span><span class="card-arrow" aria-hidden="true">→</span><span class="sr"> keyword search, then RankForge </span><span class="card-to">1.00</span></span><span class="card-story">Reads “four” as the iPad Mini 4</span></a><a class="tab card" id="tab-4" href="#ex-4" role="tab" aria-selected="false" aria-controls="ex-4"><span class="card-top"><span class="card-suit">Phones</span></span><span class="card-query">iphone xs pro</span><span class="card-grades"><span class="card-from">0.38</span><span class="card-arrow" aria-hidden="true">→</span><span class="sr"> keyword search, then RankForge </span><span class="card-to">1.00</span></span><span class="card-story">Screen protectors → the phones</span></a><a class="tab card" id="tab-5" href="#ex-5" role="tab" aria-selected="false" aria-controls="ex-5"><span class="card-top"><span class="card-suit">Tablets & laptops</span></span><span class="card-query">chromebook (long request)</span><span class="card-grades"><span class="card-from">0.69</span><span class="card-arrow" aria-hidden="true">→</span><span class="sr"> keyword search, then RankForge </span><span class="card-to">0.79</span></span><span class="card-story">Better, but big AI models win here</span></a><a class="tab card" id="tab-6" href="#ex-6" role="tab" aria-selected="false" aria-controls="ex-6"><span class="card-top"><span class="card-suit">Audio & home</span></span><span class="card-query">lg refridgerators</span><span class="card-grades"><span class="card-from">0.78</span><span class="card-arrow" aria-hidden="true">→</span><span class="sr"> keyword search, then RankForge </span><span class="card-to">1.00</span></span><span class="card-story">Typo fixed → fridges, not parts</span></a><a class="tab card is-failure" id="tab-7" href="#ex-7" role="tab" aria-selected="false" aria-controls="ex-7"><span class="card-top"><span class="card-suit">Consoles</span><span class="card-flag">fails</span></span><span class="card-query">nintendo switch console</span><span class="card-grades"><span class="card-from">0.89</span><span class="card-arrow" aria-hidden="true">→</span><span class="sr"> keyword search, then RankForge </span><span class="card-to">0.72</span></span><span class="card-story">Puts the Switch Lite first</span></a></nav>
+  
+<section class="example" id="ex-0" role="tabpanel" aria-labelledby="tab-0" data-mode="rankforge">
+  <div class="example-head">
+    <p class="query">Search <q class="q">ps5</q></p>
+    
+    <p class="note">Keyword search shows PlayStation 4 games first. RankForge shows the PS5 console and PS5 games.</p>
+  </div>
+  <div class="board"><p class="board-title">Same search, five systems (ranking score, 1.0 = perfect)</p><ul><li class="board-item"><span class="board-name">Keyword search<span class="board-size">word matching</span></span><span class="board-score">0.65</span></li><li class="board-item"><span class="board-name">BGE reranker<span class="board-size">568M, ready-made</span></span><span class="board-score">0.89</span></li><li class="board-item"><span class="board-name">Qwen3 reranker<span class="board-size">596M, ready-made</span></span><span class="board-score">0.87</span></li><li class="board-item is-best"><span class="board-name">Teacher<span class="board-size">5 DeBERTa models</span></span><span class="board-score">1.00</span></li><li class="board-item is-ours"><span class="board-name">RankForge<span class="board-size">33M, 32 MB</span></span><span class="board-score">0.99</span></li></ul></div>
+  <div class="switch" role="group" aria-label="Show ranking by">
+    <button type="button" data-show="bm25" aria-pressed="false">Keyword search</button>
+    <button type="button" data-show="rankforge" aria-pressed="true">RankForge</button>
+  </div>
+  <div class="columns">
+    <div class="col col-bm25">
+      <h3 class="col-title">Keyword search <span class="grade grade-bm25" title="Ranking score for this search (1.0 = perfect)">0.65</span></h3>
+      <ol class="list list-bm25"><li class="row is-irrelevant" data-pid="B087XTT5GZ"><span class="pos">1</span><svg class="mark mark-irrelevant" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="title">Assassin’s Creed Valhalla PlayStation 4 Standard Edition with Free Upgrade to the Digital PS5 Version</span><span class="sr">, Wrong product</span></li><li class="row is-irrelevant" data-pid="B07DJWBYKP"><span class="pos">2</span><svg class="mark mark-irrelevant" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="title">Cyberpunk 2077 - PlayStation 4</span><span class="sr">, Wrong product</span></li><li class="row is-irrelevant" data-pid="B08BJ63ZH6"><span class="pos">3</span><svg class="mark mark-irrelevant" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="title">NexiGo 2021 Playstation 4 PS4 Slim 1TB Console Holiday Bundle, Light &amp; Slim PS4 System, 1TB Hard Drive with NexiGo Charging Station Dock Bundle</span><span class="sr">, Wrong product</span></li><li class="row is-exact" data-pid="B08D7DKLPC"><span class="pos">4</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">NBA 2K21 - PlayStation 5 Standard Edition</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B08D7DX16N"><span class="pos">5</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">NBA 2K21 Mamba Forever Edition - PlayStation 5 Mamba Forever Edition</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B08FC5L3RG"><span class="pos">6</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">PlayStation 5 Console</span><span class="sr">, Right product</span></li><li class="row is-complement" data-pid="B08FC5R4KV"><span class="pos">7</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Playstation Media Remote</span><span class="sr">, Goes with it</span></li><li class="row is-exact" data-pid="B08FC6MR62"><span class="pos">8</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">PlayStation 5 Digital Edition</span><span class="sr">, Right product</span></li></ol><p class="more">+ 8 more products</p>
+    </div>
+    <div class="col col-rankforge">
+      <h3 class="col-title">RankForge <span class="grade grade-rankforge" title="Ranking score for this search (1.0 = perfect)">0.99</span></h3>
+      <ol class="list list-rankforge"><li class="row is-exact" data-pid="B08FC6MR62"><span class="pos">1</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">PlayStation 5 Digital Edition</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B08FS7BCR4"><span class="pos">2</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Assassin’s Creed Valhalla PlayStation 5 Gold Steelbook Edition</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B08FC5L3RG"><span class="pos">3</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">PlayStation 5 Console</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B08FS6BB9N"><span class="pos">4</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Watch Dogs: Legion PlayStation 5 Standard Edition</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B08FS6G3Y5"><span class="pos">5</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Watch Dogs: Legion - PlayStation 5 Gold Steelbook Edition</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B08FS6R244"><span class="pos">6</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Far Cry 6 PlayStation 5 Gold Steelbook Edition</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B08D7DKLPC"><span class="pos">7</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">NBA 2K21 - PlayStation 5 Standard Edition</span><span class="sr">, Right product</span></li><li class="row is-complement" data-pid="B08FC6QLKN"><span class="pos">8</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Sony PULSE 3D Wireless Headset</span><span class="sr">, Goes with it</span></li></ol><p class="more">+ 8 more products</p>
+    </div>
+  </div>
+</section>
+<section class="example" id="ex-1" role="tabpanel" aria-labelledby="tab-1" data-mode="rankforge">
+  <div class="example-head">
+    <p class="query">Search <q class="q">apple airpods without case</q></p>
+    
+    <p class="note">&#x27;Without case&#x27; is the hard part. Keyword search shows AirPods bundles and case covers; RankForge puts the AirPods themselves first.</p>
+  </div>
+  <div class="board"><p class="board-title">Same search, five systems (ranking score, 1.0 = perfect)</p><ul><li class="board-item"><span class="board-name">Keyword search<span class="board-size">word matching</span></span><span class="board-score">0.47</span></li><li class="board-item"><span class="board-name">BGE reranker<span class="board-size">568M, ready-made</span></span><span class="board-score">0.35</span></li><li class="board-item"><span class="board-name">Qwen3 reranker<span class="board-size">596M, ready-made</span></span><span class="board-score">0.36</span></li><li class="board-item"><span class="board-name">Teacher<span class="board-size">5 DeBERTa models</span></span><span class="board-score">0.99</span></li><li class="board-item is-ours is-best"><span class="board-name">RankForge<span class="board-size">33M, 32 MB</span></span><span class="board-score">0.99</span></li></ul></div>
+  <div class="switch" role="group" aria-label="Show ranking by">
+    <button type="button" data-show="bm25" aria-pressed="false">Keyword search</button>
+    <button type="button" data-show="rankforge" aria-pressed="true">RankForge</button>
+  </div>
+  <div class="columns">
+    <div class="col col-bm25">
+      <h3 class="col-title">Keyword search <span class="grade grade-bm25" title="Ranking score for this search (1.0 = perfect)">0.47</span></h3>
+      <ol class="list list-bm25"><li class="row is-substitute" data-pid="B07PYLT6DN"><span class="pos">1</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Apple AirPods with Wireless Charging Case</span><span class="sr">, Good alternative</span></li><li class="row is-substitute" data-pid="B07SJJ7FTJ"><span class="pos">2</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">(Renewed) Apple AirPods with Wireless Charging Case - White</span><span class="sr">, Good alternative</span></li><li class="row is-substitute" data-pid="B07SKLLYTW"><span class="pos">3</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">(Renewed) Apple AirPods 2 with Charging Case - White</span><span class="sr">, Good alternative</span></li><li class="row is-irrelevant" data-pid="B07RLVXV5B"><span class="pos">4</span><svg class="mark mark-irrelevant" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="title">AirPods Case, Full Protective Silicone AirPods Accessories Cover Compatible with Apple AirPods 1&amp;2 Wireless and Wired Charging Case(Front LED Visible),Black</span><span class="sr">, Wrong product</span></li><li class="row is-complement" data-pid="B09G6F6WCY"><span class="pos">5</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Thick AirPods Case Cover 2nd/1st Generation with Keychain&amp;Carabiner,Full Protective Silicone Case AirPods Compatible for Apple AirPods Wired&amp;Wireless Charging Case for Woman Men,Blue</span><span class="sr">, Goes with it</span></li><li class="row is-irrelevant" data-pid="B09B6Z3SK6"><span class="pos">6</span><svg class="mark mark-irrelevant" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="title">Faith Can Move Mountains AirPods Case Protective Cover,Matching Airpods Anti-Lost Hook,Black Skin Charging Case Cover for Apple AirPods 2 and 1 (Black)</span><span class="sr">, Wrong product</span></li><li class="row is-irrelevant" data-pid="B08XX7MTKL"><span class="pos">7</span><svg class="mark mark-irrelevant" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="title">Airpods Case Cover, LELONG Soft Silicone Protective Case Cover with Keychain for Apple Airpods 2nd 1st Charging Case Men Women [Front LED Visible]</span><span class="sr">, Wrong product</span></li><li class="row is-complement" data-pid="B089H1XRTQ"><span class="pos">8</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Deppa Soft Protective Airpods Pro Case Cover Silicone Skin for Apple Airpod Pro 2019 Without Keychain (Front LED Visible) (hinged) (Sky Blue)</span><span class="sr">, Goes with it</span></li></ol><p class="more">+ 8 more products</p>
+    </div>
+    <div class="col col-rankforge">
+      <h3 class="col-title">RankForge <span class="grade grade-rankforge" title="Ranking score for this search (1.0 = perfect)">0.99</span></h3>
+      <ol class="list list-rankforge"><li class="row is-exact" data-pid="B07PXGQC1Q"><span class="pos">1</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Apple AirPods (2nd Generation)</span><span class="sr">, Right product</span></li><li class="row is-substitute" data-pid="B07SJJ7FTJ"><span class="pos">2</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">(Renewed) Apple AirPods with Wireless Charging Case - White</span><span class="sr">, Good alternative</span></li><li class="row is-substitute" data-pid="B07PYLT6DN"><span class="pos">3</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Apple AirPods with Wireless Charging Case</span><span class="sr">, Good alternative</span></li><li class="row is-substitute" data-pid="B09DFQQ5V2"><span class="pos">4</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Dexnor Compatible with Airpods Pro Case Clear Hard PC &amp; Silicone Protective Cover [LED Visible] [Supports Wireless Charging] 360 Full Body Skin for Men Boys - Black</span><span class="sr">, Good alternative</span></li><li class="row is-substitute" data-pid="B07SKLLYTW"><span class="pos">5</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">(Renewed) Apple AirPods 2 with Charging Case - White</span><span class="sr">, Good alternative</span></li><li class="row is-complement" data-pid="B09CD8KS8D"><span class="pos">6</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">VOFUOE for AirPods Case 2&amp;1 with Keychain Pop Fidget Sensory Toys Push Bubble it Cases Soft Silicone Apple AirPod Cover Shockproof Stress Reliever Pop Sound Case for AirPods 2&amp;1(Blue Red)</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B09G6F6WCY"><span class="pos">7</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Thick AirPods Case Cover 2nd/1st Generation with Keychain&amp;Carabiner,Full Protective Silicone Case AirPods Compatible for Apple AirPods Wired&amp;Wireless Charging Case for Woman Men,Blue</span><span class="sr">, Goes with it</span></li><li class="row is-irrelevant" data-pid="B07RLVXV5B"><span class="pos">8</span><svg class="mark mark-irrelevant" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="title">AirPods Case, Full Protective Silicone AirPods Accessories Cover Compatible with Apple AirPods 1&amp;2 Wireless and Wired Charging Case(Front LED Visible),Black</span><span class="sr">, Wrong product</span></li></ol><p class="more">+ 8 more products</p>
+    </div>
+  </div>
+</section>
+<section class="example" id="ex-2" role="tabpanel" aria-labelledby="tab-2" data-mode="rankforge">
+  <div class="example-head">
+    <p class="query">Search <q class="q">galaxy s9 plus</q></p>
+    
+    <p class="note">Keyword search starts with a privacy screen and a wallet case. RankForge puts four Galaxy S9+ phones first.</p>
+  </div>
+  <div class="board"><p class="board-title">Same search, five systems (ranking score, 1.0 = perfect)</p><ul><li class="board-item"><span class="board-name">Keyword search<span class="board-size">word matching</span></span><span class="board-score">0.61</span></li><li class="board-item"><span class="board-name">BGE reranker<span class="board-size">568M, ready-made</span></span><span class="board-score">0.83</span></li><li class="board-item"><span class="board-name">Qwen3 reranker<span class="board-size">596M, ready-made</span></span><span class="board-score">0.94</span></li><li class="board-item"><span class="board-name">Teacher<span class="board-size">5 DeBERTa models</span></span><span class="board-score">0.99</span></li><li class="board-item is-ours is-best"><span class="board-name">RankForge<span class="board-size">33M, 32 MB</span></span><span class="board-score">0.99</span></li></ul></div>
+  <div class="switch" role="group" aria-label="Show ranking by">
+    <button type="button" data-show="bm25" aria-pressed="false">Keyword search</button>
+    <button type="button" data-show="rankforge" aria-pressed="true">RankForge</button>
+  </div>
+  <div class="columns">
+    <div class="col col-bm25">
+      <h3 class="col-title">Keyword search <span class="grade grade-bm25" title="Ranking score for this search (1.0 = perfect)">0.61</span></h3>
+      <ol class="list list-bm25"><li class="row is-complement" data-pid="B089RFZ46V"><span class="pos">1</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Galaxy S9 Plus /S8 Plus Privacy Screen Protector, Tempered Glass HD Clear [Anti-spy] [9H Hardenss] [Case Friendly] [Easy Installation] Premium Protective Film,For Samsung Galaxy S9 Plus/S8 Plus</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B08794S956"><span class="pos">2</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Harryshell 12 Card Slots Detachable Magnetic Wallet PU Leather Flip Protective Case Wrist Strap Kickstand for Samsung Galaxy S9 Plus (2018) (Not fit S9) (Flower Purple)</span><span class="sr">, Goes with it</span></li><li class="row is-exact" data-pid="B083B62LR1"><span class="pos">3</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Samsung Galaxy S9+ Plus G965U 64GB 6GB RAM 6.2 Display IP68 Water Resistance TMobile GSM Unlocked - Midnight Black</span><span class="sr">, Right product</span></li><li class="row is-substitute" data-pid="B07TXM3251"><span class="pos">4</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Samsung Galaxy S9 G960U 64GB Unlocked [Midnight Black]</span><span class="sr">, Good alternative</span></li><li class="row is-complement" data-pid="B07XBWTNZ8"><span class="pos">5</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">apiker 4 Pack Screen Protector Compatible with Samsung Galaxy S9 Plus 6.2 Inches, Soft TPU Film Support Fingerprint Sensor</span><span class="sr">, Goes with it</span></li><li class="row is-exact" data-pid="B079JXY4TJ"><span class="pos">6</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">SAMSUNG Galaxy S9+ Factory Unlocked Smartphone 64GB - Midnight Black</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07C65VV3R"><span class="pos">7</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Samsung Galaxy S9+, 64GB, Midnight Black - For GSM (Renewed)</span><span class="sr">, Right product</span></li><li class="row is-substitute" data-pid="B07VYTLC6Q"><span class="pos">8</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Samsung Galaxy S9, 64GB, Midnight Black - Fully Unlocked (Renewed)</span><span class="sr">, Good alternative</span></li></ol><p class="more">+ 5 more products</p>
+    </div>
+    <div class="col col-rankforge">
+      <h3 class="col-title">RankForge <span class="grade grade-rankforge" title="Ranking score for this search (1.0 = perfect)">0.99</span></h3>
+      <ol class="list list-rankforge"><li class="row is-exact" data-pid="B083B62LR1"><span class="pos">1</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Samsung Galaxy S9+ Plus G965U 64GB 6GB RAM 6.2 Display IP68 Water Resistance TMobile GSM Unlocked - Midnight Black</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B079JXY4TJ"><span class="pos">2</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">SAMSUNG Galaxy S9+ Factory Unlocked Smartphone 64GB - Midnight Black</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07C65VV3R"><span class="pos">3</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Samsung Galaxy S9+, 64GB, Midnight Black - For GSM (Renewed)</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07B8M5R45"><span class="pos">4</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Samsung Galaxy S9+ G965F (International Version), 64GB, GSM, Factory Unlocked Smartphone - Titanium Gray</span><span class="sr">, Right product</span></li><li class="row is-complement" data-pid="B08794S956"><span class="pos">5</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Harryshell 12 Card Slots Detachable Magnetic Wallet PU Leather Flip Protective Case Wrist Strap Kickstand for Samsung Galaxy S9 Plus (2018) (Not fit S9) (Flower Purple)</span><span class="sr">, Goes with it</span></li><li class="row is-substitute" data-pid="B07VYTLC6Q"><span class="pos">6</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Samsung Galaxy S9, 64GB, Midnight Black - Fully Unlocked (Renewed)</span><span class="sr">, Good alternative</span></li><li class="row is-complement" data-pid="B07XBWTNZ8"><span class="pos">7</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">apiker 4 Pack Screen Protector Compatible with Samsung Galaxy S9 Plus 6.2 Inches, Soft TPU Film Support Fingerprint Sensor</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B089RFZ46V"><span class="pos">8</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Galaxy S9 Plus /S8 Plus Privacy Screen Protector, Tempered Glass HD Clear [Anti-spy] [9H Hardenss] [Case Friendly] [Easy Installation] Premium Protective Film,For Samsung Galaxy S9 Plus/S8 Plus</span><span class="sr">, Goes with it</span></li></ol><p class="more">+ 5 more products</p>
+    </div>
+  </div>
+</section>
+<section class="example" id="ex-3" role="tabpanel" aria-labelledby="tab-3" data-mode="rankforge">
+  <div class="example-head">
+    <p class="query">Search <q class="q">ipad mini four</q></p>
+    
+    <p class="note">The shopper typed &#x27;four&#x27; as a word. Keyword search shows cases; RankForge understands they mean the iPad Mini 4 and shows the tablets.</p>
+  </div>
+  <div class="board"><p class="board-title">Same search, five systems (ranking score, 1.0 = perfect)</p><ul><li class="board-item"><span class="board-name">Keyword search<span class="board-size">word matching</span></span><span class="board-score">0.47</span></li><li class="board-item"><span class="board-name">BGE reranker<span class="board-size">568M, ready-made</span></span><span class="board-score">0.80</span></li><li class="board-item"><span class="board-name">Qwen3 reranker<span class="board-size">596M, ready-made</span></span><span class="board-score">1.00</span></li><li class="board-item"><span class="board-name">Teacher<span class="board-size">5 DeBERTa models</span></span><span class="board-score">1.00</span></li><li class="board-item is-ours is-best"><span class="board-name">RankForge<span class="board-size">33M, 32 MB</span></span><span class="board-score">1.00</span></li></ul></div>
+  <div class="switch" role="group" aria-label="Show ranking by">
+    <button type="button" data-show="bm25" aria-pressed="false">Keyword search</button>
+    <button type="button" data-show="rankforge" aria-pressed="true">RankForge</button>
+  </div>
+  <div class="columns">
+    <div class="col col-bm25">
+      <h3 class="col-title">Keyword search <span class="grade grade-bm25" title="Ranking score for this search (1.0 = perfect)">0.47</span></h3>
+      <ol class="list list-bm25"><li class="row is-complement" data-pid="B01551U05I"><span class="pos">1</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Snugg iPad Mini 5 (2019) &amp; iPad Mini 4 (2015) Leather Case, Flip Stand Cover - Black</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B01597GXJU"><span class="pos">2</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">amFilm Glass Screen Protector for iPad Mini 5 (2019) and iPad Mini 4, Tempered Glass</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B07SW33KW2"><span class="pos">3</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">iPad Mini 5/ Mini 4 Keyboard Case - 360° Rotatable 180 Flip- 7 Colors Backlit - Wireless Smart Folio Auto Sleep/Wake Hard Cover fit iPad Mini 5 2019(5th Gen)/ iPad Mini 4 2015, Black</span><span class="sr">, Goes with it</span></li><li class="row is-irrelevant" data-pid="B07QNTVPN7"><span class="pos">4</span><svg class="mark mark-irrelevant" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="title">SUPCASE [Unicorn Beetle Pro Series] Design for iPad Mini 5 Case, with Built-In Screen Protector Full-body Rugged Kickstand Hybrid Case for iPad Mini 5 (2019 release) &amp; iPad Mini 4 (Black)</span><span class="sr">, Wrong product</span></li><li class="row is-irrelevant" data-pid="B00HRM5TZA"><span class="pos">5</span><svg class="mark mark-irrelevant" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="title">JETech Case for iPad Mini 1 2 3 (NOT for iPad Mini 4), Smart Cover with Auto Sleep/Wake, Black</span><span class="sr">, Wrong product</span></li><li class="row is-complement" data-pid="B07CXSTN38"><span class="pos">6</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">iPad Mini 5 Case for Kids | TSQ Defender Bumper Protection Case for iPad Mini 4 | Mini iPad Case 5th Generation Rugged Shockproof with Rotating Stand, Hand Strap &amp; Shoulder Strap for Girls Boys | Red</span><span class="sr">, Goes with it</span></li><li class="row is-exact" data-pid="B0744W8WB2"><span class="pos">7</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Apple iPad Mini 4 16gb Space Gray (Renewed)</span><span class="sr">, Right product</span></li><li class="row is-complement" data-pid="B072QDWZ5W"><span class="pos">8</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">(2 Pack) Supershieldz Designed for Apple iPad Mini 5 (2019) and iPad Mini 4 Tempered Glass Screen Protector, Anti Scratch, Bubble Free</span><span class="sr">, Goes with it</span></li></ol><p class="more">+ 8 more products</p>
+    </div>
+    <div class="col col-rankforge">
+      <h3 class="col-title">RankForge <span class="grade grade-rankforge" title="Ranking score for this search (1.0 = perfect)">1.00</span></h3>
+      <ol class="list list-rankforge"><li class="row is-exact" data-pid="B07GBGQD76"><span class="pos">1</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Apple iPad Mini 4, 16GB, Space Gray - WiFi (Renewed)</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B0744W8WB2"><span class="pos">2</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Apple iPad Mini 4 16gb Space Gray (Renewed)</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B076VX1WJ6"><span class="pos">3</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Apple iPad Mini 4, 32GB, Space Gray - WiFi (Renewed)</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07SWR8QZL"><span class="pos">4</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Apple iPad Mini 4, 64GB with Retina Display, Wi-Fi + Cellular, Space Gray (Renewed)</span><span class="sr">, Right product</span></li><li class="row is-substitute" data-pid="B07PRD2NQ7"><span class="pos">5</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">2019 Apple iPad Mini (Wi-Fi, 64GB) - Space Gray</span><span class="sr">, Good alternative</span></li><li class="row is-complement" data-pid="B00Z7T2I54"><span class="pos">6</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">OTTERBOX DEFENDER SERIES Case for iPad Mini 4 (ONLY) - Retail Packaging - BLACK</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B07R27ZBFP"><span class="pos">7</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">i-Blason Cosmo Case for iPad Mini 5 2019 / iPad Mini 4, [Built-in Screen Protector] Full-Body Folding Stand Protective Case Cover with Auto Sleep/Wake, Marble, 7.9&quot;</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B072QDWZ5W"><span class="pos">8</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">(2 Pack) Supershieldz Designed for Apple iPad Mini 5 (2019) and iPad Mini 4 Tempered Glass Screen Protector, Anti Scratch, Bubble Free</span><span class="sr">, Goes with it</span></li></ol><p class="more">+ 8 more products</p>
+    </div>
+  </div>
+</section>
+<section class="example" id="ex-4" role="tabpanel" aria-labelledby="tab-4" data-mode="rankforge">
+  <div class="example-head">
+    <p class="query">Search <q class="q">iphone xs pro</q></p>
+    
+    <p class="note">Keyword search sees &#x27;iphone&#x27; and &#x27;pro&#x27; in screen-protector titles. RankForge knows the shopper wants a phone.</p>
+  </div>
+  <div class="board"><p class="board-title">Same search, five systems (ranking score, 1.0 = perfect)</p><ul><li class="board-item"><span class="board-name">Keyword search<span class="board-size">word matching</span></span><span class="board-score">0.38</span></li><li class="board-item"><span class="board-name">BGE reranker<span class="board-size">568M, ready-made</span></span><span class="board-score">0.37</span></li><li class="board-item"><span class="board-name">Qwen3 reranker<span class="board-size">596M, ready-made</span></span><span class="board-score">0.59</span></li><li class="board-item"><span class="board-name">Teacher<span class="board-size">5 DeBERTa models</span></span><span class="board-score">0.62</span></li><li class="board-item is-ours is-best"><span class="board-name">RankForge<span class="board-size">33M, 32 MB</span></span><span class="board-score">1.00</span></li></ul></div>
+  <div class="switch" role="group" aria-label="Show ranking by">
+    <button type="button" data-show="bm25" aria-pressed="false">Keyword search</button>
+    <button type="button" data-show="rankforge" aria-pressed="true">RankForge</button>
+  </div>
+  <div class="columns">
+    <div class="col col-bm25">
+      <h3 class="col-title">Keyword search <span class="grade grade-bm25" title="Ranking score for this search (1.0 = perfect)">0.38</span></h3>
+      <ol class="list list-bm25"><li class="row is-complement" data-pid="B07JFVM28K"><span class="pos">1</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Fotbor for iPhone Xs Max/iPhone 11 Pro Max Privacy Screen Protector, 2 Pack iPhone Xs Max Screen Protector/iPhone 11 Pro Max Screen Portector 6.5 Inch 9H Hardness Tempered Glass Anti Spy Case Friendly</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B07QMZPV8M"><span class="pos">2</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Purity Screen Protector for Apple iPhone 11 Pro/iPhone Xs/iPhone X - 3 Pack (w/Installation Frame) Tempered Glass Screen Protector Compatible iPhone XS/X/11Pro (3 Pack) [Fit with Most Cases]</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B07515P7PT"><span class="pos">3</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">JETech Screen Protector for iPhone 11 Pro, for iPhone Xs, for iPhone X, 5.8-Inch, Tempered Glass Film, 2-Pack</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B07VLYNWX9"><span class="pos">4</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Mkeke Compatible with iPhone 11 Pro Screen Protector, iPhone X Screen Protector, iPhone Xs Tempered Glass Screen Protector All 5.8 inch New iPhone [3-Pack]</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B07GZQBVPC"><span class="pos">5</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">JETech Screen Protector for iPhone 11 Pro Max and iPhone Xs Max 6.5-Inch, Tempered Glass Film, 2-Pack</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B07YFYKVMZ"><span class="pos">6</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Mkeke Compatible with iPhone 11 Pro Max Screen Protector, iPhone Xs Max Screen Protector Tempered Glass -3 Pack 6.5&quot;</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B07H1DHJBV"><span class="pos">7</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Ailun Screen Protector Compatible for iPhone 11 Pro Max/iPhone Xs Max 3 Pack 6.5 Inch 2019/2018 Release Case Friendly Tempered Glass</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B075S8V728"><span class="pos">8</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Ailun for Apple iPhone 11 Pro/iPhone Xs/iPhone X Screen Protector,3 Pack,5.8 Inch Display,Tempered Glass 2.5D Edge Work Most Case[NOT for iPhone 11,6.1 inch]</span><span class="sr">, Goes with it</span></li></ol><p class="more">+ 8 more products</p>
+    </div>
+    <div class="col col-rankforge">
+      <h3 class="col-title">RankForge <span class="grade grade-rankforge" title="Ranking score for this search (1.0 = perfect)">1.00</span></h3>
+      <ol class="list list-rankforge"><li class="row is-exact" data-pid="B07SC58QBW"><span class="pos">1</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">(Renewed) Apple iPhone XS, US Version, 64GB, Space Gray - Unlocked</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07K8RNW7H"><span class="pos">2</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">(Renewed) Apple iPhone XS Max, US Version, 64GB, Space Gray - Unlocked</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07ZQSKGLZ"><span class="pos">3</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Apple iPhone 11 Pro Max, US Version, 512GB, Midnight Green - Unlocked (Renewed)</span><span class="sr">, Right product</span></li><li class="row is-complement" data-pid="B075S8V728"><span class="pos">4</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Ailun for Apple iPhone 11 Pro/iPhone Xs/iPhone X Screen Protector,3 Pack,5.8 Inch Display,Tempered Glass 2.5D Edge Work Most Case[NOT for iPhone 11,6.1 inch]</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B07YFYKVMZ"><span class="pos">5</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Mkeke Compatible with iPhone 11 Pro Max Screen Protector, iPhone Xs Max Screen Protector Tempered Glass -3 Pack 6.5&quot;</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B07GZQBVPC"><span class="pos">6</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">JETech Screen Protector for iPhone 11 Pro Max and iPhone Xs Max 6.5-Inch, Tempered Glass Film, 2-Pack</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B07JFVM28K"><span class="pos">7</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Fotbor for iPhone Xs Max/iPhone 11 Pro Max Privacy Screen Protector, 2 Pack iPhone Xs Max Screen Protector/iPhone 11 Pro Max Screen Portector 6.5 Inch 9H Hardness Tempered Glass Anti Spy Case Friendly</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B07H1DHJBV"><span class="pos">8</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">Ailun Screen Protector Compatible for iPhone 11 Pro Max/iPhone Xs Max 3 Pack 6.5 Inch 2019/2018 Release Case Friendly Tempered Glass</span><span class="sr">, Goes with it</span></li></ol><p class="more">+ 8 more products</p>
+    </div>
+  </div>
+</section>
+<section class="example" id="ex-5" role="tabpanel" aria-labelledby="tab-5" data-mode="rankforge">
+  <div class="example-head">
+    <p class="query">Search <q class="q">I want a google chromebook, that converts to a tablet, and it has to have a full size keyboard. </q></p>
+    
+    <p class="note">A long, chat-style request, like one an AI assistant might pass on. RankForge beats keyword search (which ranks a Chromecast at #4), but the big ready-made models do better on this kind of request.</p>
+  </div>
+  <div class="board"><p class="board-title">Same search, five systems (ranking score, 1.0 = perfect)</p><ul><li class="board-item"><span class="board-name">Keyword search<span class="board-size">word matching</span></span><span class="board-score">0.69</span></li><li class="board-item"><span class="board-name">BGE reranker<span class="board-size">568M, ready-made</span></span><span class="board-score">0.90</span></li><li class="board-item"><span class="board-name">Qwen3 reranker<span class="board-size">596M, ready-made</span></span><span class="board-score">0.91</span></li><li class="board-item is-best"><span class="board-name">Teacher<span class="board-size">5 DeBERTa models</span></span><span class="board-score">0.93</span></li><li class="board-item is-ours"><span class="board-name">RankForge<span class="board-size">33M, 32 MB</span></span><span class="board-score">0.79</span></li></ul></div>
+  <div class="switch" role="group" aria-label="Show ranking by">
+    <button type="button" data-show="bm25" aria-pressed="false">Keyword search</button>
+    <button type="button" data-show="rankforge" aria-pressed="true">RankForge</button>
+  </div>
+  <div class="columns">
+    <div class="col col-bm25">
+      <h3 class="col-title">Keyword search <span class="grade grade-bm25" title="Ranking score for this search (1.0 = perfect)">0.69</span></h3>
+      <ol class="list list-bm25"><li class="row is-substitute" data-pid="B07L24TWSG"><span class="pos">1</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Acer Chromebook 514, CB514-1HT-C6EV, Intel Celeron N3450, 14&quot; Full HD Touch Display, 4GB LPDDR4, 64GB eMMC, Backlit Keyboard, Google Chrome</span><span class="sr">, Good alternative</span></li><li class="row is-substitute" data-pid="B0858N8CGX"><span class="pos">2</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Acer Chromebook 314, Intel Celeron N4000, 14&quot; Full HD Display, 4GB LPDDR4, 64GB eMMC, Gigabit WiFi, Google Chrome, CB314-1H-C884</span><span class="sr">, Good alternative</span></li><li class="row is-exact" data-pid="B07H5B75SY"><span class="pos">3</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">ASUS Chromebook C223 11.6&quot; HD Chromebook Laptop, Intel Dual-Core Celeron N3350 Processor (up to 2.4GHz), 4GB RAM, 32GB eMMC Storage, Premium Design, Red, C223NA-DH02-RD</span><span class="sr">, Right product</span></li><li class="row is-irrelevant" data-pid="B015UKRNGS"><span class="pos">4</span><svg class="mark mark-irrelevant" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="title">Google Chromecast - Streaming Device with HDMI Cable - Stream Shows, Music, Photos, and Sports from Your Phone to Your TV</span><span class="sr">, Wrong product</span></li><li class="row is-exact" data-pid="B07R2YBG94"><span class="pos">5</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">ASUS Chromebook Flip C214MA-YS02T 11.6” Ruggedized and Water Resistant Chromebook, 360 Touchscreen Convertible, Intel N4000, 4GB DDR4 RAM, 32GB Storage, Mil STD design, Chrome OS, Black</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B08ZLF99VD"><span class="pos">6</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">ASUS Chromebook Flip C433 2 in 1 Laptop, 14&quot; Touchscreen FHD NanoEdge Display, Intel Core m3-8100Y Processor, 8GB RAM, 64GB eMMC Storage, Backlit Keyboard, Silver, Chrome OS, C433TA-AS384T</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07VXXG5WZ"><span class="pos">7</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">HP Chromebook X360 12-Inch HD+ Touchscreen Laptop, Intel Celeron N4000, 4. GB SDRAM, 32 GB eMMC, Chrome (12b-ca0010nr, Ceramic White)</span><span class="sr">, Right product</span></li><li class="row is-substitute" data-pid="B07GLV1VC7"><span class="pos">8</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Lenovo Chromebook S330 Laptop, 14-Inch FHD (1920 x 1080) Display, MediaTek MT8173C Processor, 4GB LPDDR3, 64GB eMMC, Chrome OS, 81JW0000US, Business Black</span><span class="sr">, Good alternative</span></li></ol><p class="more">+ 8 more products</p>
+    </div>
+    <div class="col col-rankforge">
+      <h3 class="col-title">RankForge <span class="grade grade-rankforge" title="Ranking score for this search (1.0 = perfect)">0.79</span></h3>
+      <ol class="list list-rankforge"><li class="row is-substitute" data-pid="B07L24TWSG"><span class="pos">1</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Acer Chromebook 514, CB514-1HT-C6EV, Intel Celeron N3450, 14&quot; Full HD Touch Display, 4GB LPDDR4, 64GB eMMC, Backlit Keyboard, Google Chrome</span><span class="sr">, Good alternative</span></li><li class="row is-exact" data-pid="B07VZ39199"><span class="pos">2</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">HP Chromebook x360 14-inch HD Touchscreen Laptop, Intel Celeron N4000, 4 GB RAM, 32 GB eMMC, Chrome (14b-ca0010nr, Ceramic White/Mineral Silver)</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B08ZLF99VD"><span class="pos">3</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">ASUS Chromebook Flip C433 2 in 1 Laptop, 14&quot; Touchscreen FHD NanoEdge Display, Intel Core m3-8100Y Processor, 8GB RAM, 64GB eMMC Storage, Backlit Keyboard, Silver, Chrome OS, C433TA-AS384T</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07GM2J11Q"><span class="pos">4</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Lenovo Chromebook C330 2-in-1 Convertible Laptop, 11.6-Inch HD (1366 x 768) IPS Display, MediaTek MT8173C Processor, 4GB LPDDR3, 64 GB eMMC, Chrome OS, 81HY0000US, Blizzard White</span><span class="sr">, Right product</span></li><li class="row is-substitute" data-pid="B0858N8CGX"><span class="pos">5</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Acer Chromebook 314, Intel Celeron N4000, 14&quot; Full HD Display, 4GB LPDDR4, 64GB eMMC, Gigabit WiFi, Google Chrome, CB314-1H-C884</span><span class="sr">, Good alternative</span></li><li class="row is-exact" data-pid="B07VXXG5WZ"><span class="pos">6</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">HP Chromebook X360 12-Inch HD+ Touchscreen Laptop, Intel Celeron N4000, 4. GB SDRAM, 32 GB eMMC, Chrome (12b-ca0010nr, Ceramic White)</span><span class="sr">, Right product</span></li><li class="row is-substitute" data-pid="B07KF1TC9T"><span class="pos">7</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Lenovo Chromebook S330 Laptop, 14-Inch HD (1366 x 768) Display, MediaTek MT8173C Processor, 4GB OnBoard LPDDR3, 32GB eMMC SSD, Chrome OS, 81JW0001US, Black</span><span class="sr">, Good alternative</span></li><li class="row is-substitute" data-pid="B07GLV1VC7"><span class="pos">8</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Lenovo Chromebook S330 Laptop, 14-Inch FHD (1920 x 1080) Display, MediaTek MT8173C Processor, 4GB LPDDR3, 64GB eMMC, Chrome OS, 81JW0000US, Business Black</span><span class="sr">, Good alternative</span></li></ol><p class="more">+ 8 more products</p>
+    </div>
+  </div>
+</section>
+<section class="example" id="ex-6" role="tabpanel" aria-labelledby="tab-6" data-mode="rankforge">
+  <div class="example-head">
+    <p class="query">Search <q class="q">lg refridgerators</q></p>
+    <p class="fix">Spell checker changed it to <q class="q">lg refrigerators</q></p>
+    <p class="note">A real customer typo. The spell checker fixes it, and RankForge shows fridges instead of mostly spare parts.</p>
+  </div>
+  <div class="board"><p class="board-title">Same search, five systems (ranking score, 1.0 = perfect)</p><ul><li class="board-item"><span class="board-name">Keyword search<span class="board-size">word matching</span></span><span class="board-score">0.78</span></li><li class="board-item"><span class="board-name">BGE reranker<span class="board-size">568M, ready-made</span></span><span class="board-score">0.99</span></li><li class="board-item"><span class="board-name">Qwen3 reranker<span class="board-size">596M, ready-made</span></span><span class="board-score">0.90</span></li><li class="board-item"><span class="board-name">Teacher<span class="board-size">5 DeBERTa models</span></span><span class="board-score">0.99</span></li><li class="board-item is-ours is-best"><span class="board-name">RankForge<span class="board-size">33M, 32 MB</span></span><span class="board-score">1.00</span></li></ul></div>
+  <div class="switch" role="group" aria-label="Show ranking by">
+    <button type="button" data-show="bm25" aria-pressed="false">Keyword search</button>
+    <button type="button" data-show="rankforge" aria-pressed="true">RankForge</button>
+  </div>
+  <div class="columns">
+    <div class="col col-bm25">
+      <h3 class="col-title">Keyword search <span class="grade grade-bm25" title="Ranking score for this search (1.0 = perfect)">0.78</span></h3>
+      <ol class="list list-bm25"><li class="row is-exact" data-pid="B07CVNC4ZC"><span class="pos">1</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">LG AHT73514301 LG-AHT73514301 Shelf Assembly,Refrigerator</span><span class="sr">, Right product</span></li><li class="row is-complement" data-pid="B00AOG6D4W"><span class="pos">2</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">LG EBR41531303 Genuine OEM Main Control Board for LG Refrigerators</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B00C29G7K4"><span class="pos">3</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">LG MDS47123602 Genuine OEM Door Gasket for LG Washing Machines</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B00AH5ZKFS"><span class="pos">4</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">LG AJU73753101 Genuine OEM Water Inlet Valve Assembly for LG Refrigerators</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B00AH5ZI9G"><span class="pos">5</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">LG 5209JA1044A Genuine OEM Blower Fan Assembly/Blower Motor for LG Refrigerators</span><span class="sr">, Goes with it</span></li><li class="row is-complement" data-pid="B07FRPW55G"><span class="pos">6</span><svg class="mark mark-complement" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg><span class="title">LG AAP73631603 Refrigerator Door Shelf Bin</span><span class="sr">, Goes with it</span></li><li class="row is-exact" data-pid="B08PMJSHCX"><span class="pos">7</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">LG LRDCS2603S 26 Cu. Ft. Stainless Bottom Freezer Refrigerator</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07V576VQF"><span class="pos">8</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">LG LFXC22596S 22 cu.ft. Stainless Smart Counter-Depth Refrigerator</span><span class="sr">, Right product</span></li></ol><p class="more">+ 8 more products</p>
+    </div>
+    <div class="col col-rankforge">
+      <h3 class="col-title">RankForge <span class="grade grade-rankforge" title="Ranking score for this search (1.0 = perfect)">1.00</span></h3>
+      <ol class="list list-rankforge"><li class="row is-exact" data-pid="B07ZN4N21N"><span class="pos">1</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">LG LRFVS3006D 30 Cu.Ft. Black Stainless Smart French Door Refrigerator</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B076J241YS"><span class="pos">2</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">LG LMXS28626S 28 cu.ft. 4-Door French Door Refrigerator - Stainless Steel</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07V576VQF"><span class="pos">3</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">LG LFXC22596S 22 cu.ft. Stainless Smart Counter-Depth Refrigerator</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07K3PKZR4"><span class="pos">4</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">LG LFDS22520S 30 Inch French Door Refrigerator with 21.8 cu. ft. Capacity</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B095PSLF5H"><span class="pos">5</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">RV Refrigerator LG LBNC10551V 10.1 Cu. Ft. Refrigerator with Bottom Freezer in Platinum Silver with Reversible Door Refrigerator</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B08PMJSHCX"><span class="pos">6</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">LG LRDCS2603S 26 Cu. Ft. Stainless Bottom Freezer Refrigerator</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07Q3S68TR"><span class="pos">7</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">LG LFCC22426S 22.8 Cu. Ft. French Door Counter-Depth Refrigerator</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07CVNC4ZC"><span class="pos">8</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">LG AHT73514301 LG-AHT73514301 Shelf Assembly,Refrigerator</span><span class="sr">, Right product</span></li></ol><p class="more">+ 8 more products</p>
+    </div>
+  </div>
+</section>
+<section class="example is-failure" id="ex-7" role="tabpanel" aria-labelledby="tab-7" data-mode="rankforge">
+  <div class="example-head">
+    <p class="query">Search <q class="q">nintendo switch console</q></p>
+    
+    <p class="note">RankForge fails here: the shopper asked for the Switch console, and RankForge puts the cheaper Switch Lite first. Keyword search gets the exact console at #1.</p>
+  </div>
+  <div class="board"><p class="board-title">Same search, five systems (ranking score, 1.0 = perfect)</p><ul><li class="board-item is-best"><span class="board-name">Keyword search<span class="board-size">word matching</span></span><span class="board-score">0.89</span></li><li class="board-item"><span class="board-name">BGE reranker<span class="board-size">568M, ready-made</span></span><span class="board-score">0.70</span></li><li class="board-item"><span class="board-name">Qwen3 reranker<span class="board-size">596M, ready-made</span></span><span class="board-score">0.70</span></li><li class="board-item"><span class="board-name">Teacher<span class="board-size">5 DeBERTa models</span></span><span class="board-score">0.72</span></li><li class="board-item is-ours"><span class="board-name">RankForge<span class="board-size">33M, 32 MB</span></span><span class="board-score">0.72</span></li></ul></div>
+  <div class="switch" role="group" aria-label="Show ranking by">
+    <button type="button" data-show="bm25" aria-pressed="false">Keyword search</button>
+    <button type="button" data-show="rankforge" aria-pressed="true">RankForge</button>
+  </div>
+  <div class="columns">
+    <div class="col col-bm25">
+      <h3 class="col-title">Keyword search <span class="grade grade-bm25" title="Ranking score for this search (1.0 = perfect)">0.89</span></h3>
+      <ol class="list list-bm25"><li class="row is-exact" data-pid="B01MFADJFV"><span class="pos">1</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Nintendo Switch Console Gray Joy-Con</span><span class="sr">, Right product</span></li><li class="row is-substitute" data-pid="B072HJW41C"><span class="pos">2</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Nintendo Switch 3 Items Bundle: Nintendo Switch 32GB Gaming Console with Gray Joy-Con, 64GB MicroSD Memory Card, and Mario Kart 8 Deluxe</span><span class="sr">, Good alternative</span></li><li class="row is-exact" data-pid="B07H9HDDK7"><span class="pos">3</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Nintendo Switch Console Bundle- Pikachu &amp; Eevee Edition with Pokemon: Let&#x27;s Go, Pikachu! + Poke Ball Plus</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07H9HH4VS"><span class="pos">4</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Nintendo Switch Console Bundle - Pikachu &amp; Eevee Edition with Pokemon: Let&#x27;s Go, Eevee! + Poke Ball Plus</span><span class="sr">, Right product</span></li><li class="row is-substitute" data-pid="B086XGHNB1"><span class="pos">5</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Nintendo Switch Lite - Gray with 128GB SD Card for Nintendo Switch</span><span class="sr">, Good alternative</span></li><li class="row is-exact" data-pid="B07V2BBMK4"><span class="pos">6</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Nintendo Switch Lite - Gray</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07YZQSC5Y"><span class="pos">7</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Nintendo Switch w/ Gray Joy-Con + Mario Kart 8 Deluxe (Full Game Download) - Switch</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07RGFF98S"><span class="pos">8</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Nintendo Switch 32GB Console Video Games w/ 32GB Memory Card | Neon Red/Neon Blue Joy-Con | 1080p Resolution | 802.11ac WiFi | HDMI | Surround Sound | IR Motion Camera</span><span class="sr">, Right product</span></li></ol><p class="more">+ 9 more products</p>
+    </div>
+    <div class="col col-rankforge">
+      <h3 class="col-title">RankForge <span class="grade grade-rankforge" title="Ranking score for this search (1.0 = perfect)">0.72</span></h3>
+      <ol class="list list-rankforge"><li class="row is-substitute" data-pid="B088JW6M94"><span class="pos">1</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Newest Nintendo Switch Lite Game Console, Gray, 5.5” Touchscreen, Built-in Plus Control Pad, W/128GB Micro SD Card, Built-in Speakers, 3.5mm Audio Jack</span><span class="sr">, Good alternative</span></li><li class="row is-substitute" data-pid="B0894C2SXH"><span class="pos">2</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Newest Nintendo Switch Lite Game Console, 5.5” Touchscreen, Built-in Plus Control Pad, Yellow, W/ 128GB Micro SD Card, Built-in Speakers, 3.5mm Audio Jack</span><span class="sr">, Good alternative</span></li><li class="row is-exact" data-pid="B01MFADJFV"><span class="pos">3</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Nintendo Switch Console Gray Joy-Con</span><span class="sr">, Right product</span></li><li class="row is-substitute" data-pid="B089Q26P72"><span class="pos">4</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Newest Nintendo Switch Lite Game Console, 5.5 inch LCD Touchscreen, Built-in Plus Control Pad, Speakers, 3.5mm Audio Jack, Speakers, with CUE 128GB Micro SD Card (Turquoise)</span><span class="sr">, Good alternative</span></li><li class="row is-exact" data-pid="B07VJRZ62R"><span class="pos">5</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Nintendo Switch with Gray Joy‑Con - HAC-001(-01)</span><span class="sr">, Right product</span></li><li class="row is-exact" data-pid="B07V2BBMK4"><span class="pos">6</span><svg class="mark mark-exact" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/></svg><span class="title">Nintendo Switch Lite - Gray</span><span class="sr">, Right product</span></li><li class="row is-substitute" data-pid="B00AFAOAOM"><span class="pos">7</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Nintendo Switch HAC 001 with Gray Joy-Con + Mario Kart 8 Deluxe (Full Game Download) &amp; Animal Crossing: New Horizons (Disc) Game Bundle</span><span class="sr">, Good alternative</span></li><li class="row is-substitute" data-pid="B072HJW41C"><span class="pos">8</span><svg class="mark mark-substitute" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6"/><path d="M12 20.5h8"/></svg><span class="title">Nintendo Switch 3 Items Bundle: Nintendo Switch 32GB Gaming Console with Gray Joy-Con, 64GB MicroSD Memory Card, and Mario Kart 8 Deluxe</span><span class="sr">, Good alternative</span></li></ol><p class="more">+ 9 more products</p>
+    </div>
+  </div>
+</section>
+</section>
+
+<section aria-labelledby="results-title">
+  <h2 id="results-title">The scores</h2>
+  <p class="section-lede">Amazon's public shopping-search test: 8,956 searches, scored only once, at the very end, so the result could not be tuned to the test. Score is the ranking score (1.0 = perfect order); &ldquo;Right at #1&rdquo; is how often the top result is exactly right.</p>
+  <table class="results"><caption class="sr">Ranking score on Amazon&#39;s official test</caption><thead><tr><th scope="col">Method</th><th scope="col">Score</th><th scope="col">Right at #1</th><th scope="col" class="track-head" aria-hidden="true"><span>0.80</span><span>0.85</span><span>0.90</span></th></tr></thead><tbody><tr class="result"><th scope="row">Keyword search</th><td class="value">0.820</td><td class="value">63%</td><td class="track" aria-hidden="true"><span class="bar" style="--w:20.2%"></span></td></tr><tr class="result"><th scope="row">Classic machine-learned ranking (LambdaMART)</th><td class="value">0.834</td><td class="value">66%</td><td class="track" aria-hidden="true"><span class="bar" style="--w:33.7%"></span></td></tr><tr class="result"><th scope="row">Amazon&#x27;s MiniLM method, re-run</th><td class="value">0.854</td><td class="value">72%</td><td class="track" aria-hidden="true"><span class="bar" style="--w:54.4%"></span></td></tr><tr class="result is-ours"><th scope="row">RankForge, before compression</th><td class="value">0.867</td><td class="value">75%</td><td class="track" aria-hidden="true"><span class="bar" style="--w:67.4%"></span></td></tr><tr class="result"><th scope="row">Large teacher model (too slow for a laptop)</th><td class="value">0.888</td><td class="value">79%</td><td class="track" aria-hidden="true"><span class="bar" style="--w:87.7%"></span></td></tr></tbody></table>
+</section>
+
+<section aria-labelledby="known-title">
+  <h2 id="known-title">Biggest gain on searches with a number in them</h2>
+  <p class="section-lede">How often the top result is exactly right, by kind of search, on 2,001 development searches (RankForge as served, with its spell checker). Searches with a number in them, such as a model number or a size, gain the most (a search can be in both of the first two rows).</p>
+  <table class="results known"><caption class="sr">Right product at number 1, by kind of search</caption><thead><tr><th scope="col">Kind of search</th><th scope="col">Keyword search</th><th scope="col">RankForge</th></tr></thead><tbody><tr><th scope="row">With a number, like “fp30 piano” or a size<span class="count">413 searches</span></th><td class="value">59%</td><td class="value ours">78%</td></tr><tr><th scope="row">With a brand name<span class="count">338 searches</span></th><td class="value">67%</td><td class="value ours">77%</td></tr><tr><th scope="row">Neither, like “cheap spy camera”<span class="count">1,318 searches</span></th><td class="value">62%</td><td class="value ours">74%</td></tr></tbody></table>
+</section>
+
+<section aria-labelledby="how-title">
+  <h2 id="how-title">How it works</h2>
+  <ol class="steps">
+    <li><p><strong>Big teacher.</strong> Five DeBERTa models learn from Amazon's labelled searches. Accurate, but too slow for a normal computer.</p></li>
+    <li><p><strong>Small student.</strong> A small model learns to copy the teachers and keeps most of their skill.</p></li>
+    <li><p><strong>Compressed.</strong> Shrunk to 32&nbsp;MB with almost no loss, it ranks a typical list of 16 products in about 0.07 seconds (median) on a laptop CPU.</p></li>
+    <li><p><strong>Typo fix.</strong> Typos hurt the ranking, so a spell checker fixes the search first. On made-up one-letter typos it wins back almost 90% of the accuracy that typos cost.</p></li>
+  </ol>
+</section>
+
+<section aria-labelledby="limits-title">
+  <h2 id="limits-title">Where it fails</h2>
+  <ul class="limits">
+    <li>Keyword search still ranks better on about a third of searches, though mostly by a little: in over half of those the difference is under 0.05 on the 1.0 scale (development set).</li>
+    <li>Exact product names can trip it up: for <a href="#ex-7">nintendo switch console</a> it put the cheaper Switch Lite first, while keyword search found the console.</li>
+    <li>On long, chat-style requests the big ready-made models can rank better (see the Chromebook example).</li>
+    <li>The spell checker sometimes &ldquo;fixes&rdquo; real names: <q>nivda</q> (Nvidia) became <q>nivea</q>.</li>
+    <li>It does not search the whole catalogue: it re-orders the results another search returns, and only for English (US) searches.</li>
+  </ul>
+</section>
+
+<details class="engineers">
+  <summary>For engineers: method and exact numbers</summary>
+  <ul>
+    <li><strong>Task and metric.</strong> Amazon Shopping Queries (ESCI) Task 1, US. Full-list nDCG with gains Exact 1, Substitute 0.1, Complement 0.01, Irrelevant 0. Keyword baseline: BM25 on product titles.</li>
+    <li><strong>Test discipline.</strong> Official test (8,956 queries) scored once after pre-registration; 95% query-bootstrap intervals and a trec_eval cross-check in the <a href="https://github.com/jasirjru/shoprank#readme">README</a>. The examples above come from the dev split.</li>
+    <li><strong>Teacher.</strong> 5-fold DeBERTa-v3-base cross-encoders, mean score: 0.8877 [0.8849, 0.8905].</li>
+    <li><strong>Student.</strong> MiniLM-L12 (33M parameters) distilled with MSE on each pair's out-of-fold teacher score: 0.8674 [0.8643, 0.8703], +0.013 [+0.011, +0.015] over Amazon's MiniLM recipe re-run on the same queries (0.8544).</li>
+    <li><strong>Serving.</strong> ONNX Runtime dynamic INT8 (32 MB, dev -0.0008 vs fp32), FastAPI in Docker; p50 69 ms / p95 232 ms per request (median 16 candidates) on a 16-thread laptop CPU.</li>
+    <li><strong>Typos.</strong> One synthetic typo costs 0.028 dev nDCG. A one-edit spell corrector over the catalogue vocabulary recovers 87-90% on dev and dev2 with no measurable loss on clean queries; typo-augmented training recovered 14% and was rejected.</li>
+    <li><strong>Ready-made rerankers.</strong> Zero-shot BGE-reranker-v2-m3 (568M) 0.8585 and Qwen3-Reranker-0.6B 0.8540 on dev, both below the served model (paired CIs exclude 0).</li>
+    <li><strong>Read more.</strong> <a href="https://github.com/jasirjru/shoprank/blob/main/docs/MODEL_CARD.md">Model card</a> · <a href="https://github.com/jasirjru/shoprank/blob/main/docs/lab_notebook.md">Lab notebook</a> · <a href="https://github.com/jasirjru/shoprank">Code</a></li>
+  </ul>
+</details>
+</main>
+
+<footer>
+  <p>Based on <a href="https://github.com/jasirjru/shoprank">ShopRank</a> by <a href="https://jasirjru-portfolio.vercel.app">Jasir Abdul Hameed</a> · <a href="https://github.com/jasirjru">GitHub</a> · <a href="https://github.com/jasirjru/shoprank">Code</a> · <a href="https://huggingface.co/jasirjru/shoprank-reranker-minilm-int8">Model</a></p>
+  <p>Data: <a href="https://github.com/amazon-science/esci-data">Shopping Queries Dataset</a> (Reddy et al., 2022), &copy; Amazon.com, Inc. or its affiliates, Apache-2.0. Not affiliated with or endorsed by Amazon. Examples come from the development split; the official test set was scored once.</p>
+</footer>
+</div>
+<script>// RankForge page: example tabs and the keyword-search / RankForge switch. Without JavaScript every example
+// and both lists stay visible, so nothing depends on this file.
+(() => {
+  document.documentElement.classList.add("js");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const tabs = [...document.querySelectorAll(".tab")];
+  const panels = tabs.map((t) => document.getElementById(t.getAttribute("aria-controls")));
+
+  function select(i, focus) {
+    tabs.forEach((t, j) => {
+      const on = i === j;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      panels[j].hidden = !on;
+    });
+    if (focus) tabs[i].focus();
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", (e) => {
+      e.preventDefault();
+      select(i, false);
+      if (innerWidth < 900) panels[i].scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "start" });
+    });
+    tab.addEventListener("keydown", (e) => {
+      const keys = { ArrowRight: 1, ArrowLeft: -1, Home: -i, End: tabs.length - 1 - i };
+      if (!(e.key in keys)) return;
+      e.preventDefault();
+      select((i + keys[e.key] + tabs.length) % tabs.length, true);
+    });
+  });
+  const fromHash = panels.findIndex((p) => "#" + p.id === location.hash);
+  select(fromHash >= 0 ? fromHash : 0, false);
+
+  // 3D tilt toward the pointer (mouse only; off for reduced motion)
+  if (!reduce.matches && matchMedia("(hover: hover)").matches) {
+    tabs.forEach((card) => {
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--ry", ((e.clientX - r.left) / r.width - 0.5) * 16 + "deg");
+        card.style.setProperty("--rx", (0.5 - (e.clientY - r.top) / r.height) * 16 + "deg");
+      });
+      card.addEventListener("pointerleave", () => { card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg"); });
+    });
+  }
+
+  // In-page links to an example (proof line, "Where it fails") open that tab and scroll to it.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#ex-"]:not(.tab)');
+    if (!a) return;
+    const i = panels.findIndex((p) => "#" + p.id === a.getAttribute("href"));
+    if (i < 0) return;
+    e.preventDefault();
+    select(i, false);
+    panels[i].scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "start" });
+  });
+
+  // Switch: rows animate from their old rank to their new rank (FLIP), so the re-ranking is visible.
+  document.querySelectorAll(".example").forEach((panel) => {
+    const buttons = panel.querySelectorAll(".switch button");
+    buttons.forEach((btn) => btn.addEventListener("click", () => {
+      const mode = btn.dataset.show;
+      if (panel.dataset.mode === mode) return;
+      const before = new Map();
+      panel.querySelectorAll(`.col-${panel.dataset.mode} .row`).forEach((r) => before.set(r.dataset.pid, r.getBoundingClientRect().top));
+      panel.dataset.mode = mode;
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      if (reduce.matches) return;
+      panel.querySelectorAll(`.col-${mode} .row`).forEach((row) => {
+        const old = before.get(row.dataset.pid);
+        if (old === undefined) { row.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); return; }
+        const dy = old - row.getBoundingClientRect().top;
+        if (!dy) return;
+        row.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }],
+          { duration: 600, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
+      });
+    }));
+  });
+})();
+</script>
+</body>
+</html>

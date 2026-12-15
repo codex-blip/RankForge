@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "rankforge-demo",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "--group", "demo", "python", "-m", "rankforge.serve.demo"],
+      "port": 7860
+    },
+    {
+      "name": "rankforge-site",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "python", "-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "site/public"],
+      "port": 8765
+    }
+  ]
+}

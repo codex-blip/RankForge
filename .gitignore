@@ -1,0 +1,17 @@
+
+# data is downloaded, never committed
+data/
+# except the six public page examples (product titles from the Apache-2.0 dataset)
+!site/data/
+mlruns/
+
+# Python bytecode
+__pycache__/
+
+# Private session notes (personal details; never published)
+docs/HANDOFF.md
+
+# Private drafts (resume, career notes; never published)
+docs/private/
+requirements-serve.txt
+.venv-serve/

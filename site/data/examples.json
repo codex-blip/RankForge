@@ -1,0 +1,1694 @@
+{
+ "split": "dev",
+ "metric": "nDCG over the full judged list (Exact 1, Substitute 0.1, Complement 0.01)",
+ "baseline": "BM25 on product titles",
+ "model": "RankForge API: spell correction + INT8 MiniLM",
+ "others": {
+  "bge": "BGE-reranker-v2-m3 (568M), zero-shot",
+  "qwen3": "Qwen3-Reranker-0.6B (596M), zero-shot",
+  "teacher": "5 DeBERTa-v3-base fold models, mean score"
+ },
+ "examples": [
+  {
+   "query_id": 83990,
+   "query": "ps5",
+   "query_used": "ps5",
+   "note": "Keyword search shows PlayStation 4 games first. RankForge shows the PS5 console and PS5 games.",
+   "ndcg": {
+    "bm25": 0.6477,
+    "rankforge": 0.9908
+   },
+   "bm25": [
+    {
+     "product_id": "B087XTT5GZ",
+     "title": "Assassin\u2019s Creed Valhalla PlayStation 4 Standard Edition with Free Upgrade to the Digital PS5 Version",
+     "brand": "Ubisoft",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B07DJWBYKP",
+     "title": "Cyberpunk 2077 - PlayStation 4",
+     "brand": "WB Games",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B08BJ63ZH6",
+     "title": "NexiGo 2021 Playstation 4 PS4 Slim 1TB Console Holiday Bundle, Light & Slim PS4 System, 1TB Hard Drive with NexiGo Charging Station Dock Bundle",
+     "brand": "NexiGo",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B08D7DKLPC",
+     "title": "NBA 2K21 - PlayStation 5 Standard Edition",
+     "brand": "2K",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08D7DX16N",
+     "title": "NBA 2K21 Mamba Forever Edition - PlayStation 5 Mamba Forever Edition",
+     "brand": "2K",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08FC5L3RG",
+     "title": "PlayStation 5 Console",
+     "brand": "PlayStation",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08FC5R4KV",
+     "title": "Playstation Media Remote",
+     "brand": "PlayStation",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B08FC6MR62",
+     "title": "PlayStation 5 Digital Edition",
+     "brand": "PlayStation",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08FC6QLKN",
+     "title": "Sony PULSE 3D Wireless Headset",
+     "brand": "PlayStation",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B08FC6Y4VG",
+     "title": "Playstation DualSense Charging Station",
+     "brand": "PlayStation",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B08FS6BB9N",
+     "title": "Watch Dogs: Legion PlayStation 5 Standard Edition",
+     "brand": "Ubisoft",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08FS6G3Y5",
+     "title": "Watch Dogs: Legion - PlayStation 5 Gold Steelbook Edition",
+     "brand": "Ubisoft",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08FS6R244",
+     "title": "Far Cry 6 PlayStation 5 Gold Steelbook Edition",
+     "brand": "Ubisoft",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08FS7BCR4",
+     "title": "Assassin\u2019s Creed Valhalla PlayStation 5 Gold Steelbook Edition",
+     "brand": "Ubisoft",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08JHQ4NBB",
+     "title": "Sackboy: A Big Adventure - PlayStation 4",
+     "brand": "PlayStation",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B08JHVG9ZJ",
+     "title": "Marvel's Spider-Man: Miles Morales Launch Edition - PlayStation 4",
+     "brand": "PlayStation",
+     "label": "Irrelevant"
+    }
+   ],
+   "rankforge": [
+    {
+     "product_id": "B08FC6MR62",
+     "title": "PlayStation 5 Digital Edition",
+     "brand": "PlayStation",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08FS7BCR4",
+     "title": "Assassin\u2019s Creed Valhalla PlayStation 5 Gold Steelbook Edition",
+     "brand": "Ubisoft",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08FC5L3RG",
+     "title": "PlayStation 5 Console",
+     "brand": "PlayStation",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08FS6BB9N",
+     "title": "Watch Dogs: Legion PlayStation 5 Standard Edition",
+     "brand": "Ubisoft",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08FS6G3Y5",
+     "title": "Watch Dogs: Legion - PlayStation 5 Gold Steelbook Edition",
+     "brand": "Ubisoft",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08FS6R244",
+     "title": "Far Cry 6 PlayStation 5 Gold Steelbook Edition",
+     "brand": "Ubisoft",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08D7DKLPC",
+     "title": "NBA 2K21 - PlayStation 5 Standard Edition",
+     "brand": "2K",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08FC6QLKN",
+     "title": "Sony PULSE 3D Wireless Headset",
+     "brand": "PlayStation",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B087XTT5GZ",
+     "title": "Assassin\u2019s Creed Valhalla PlayStation 4 Standard Edition with Free Upgrade to the Digital PS5 Version",
+     "brand": "Ubisoft",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B08FC5R4KV",
+     "title": "Playstation Media Remote",
+     "brand": "PlayStation",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B08D7DX16N",
+     "title": "NBA 2K21 Mamba Forever Edition - PlayStation 5 Mamba Forever Edition",
+     "brand": "2K",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08FC6Y4VG",
+     "title": "Playstation DualSense Charging Station",
+     "brand": "PlayStation",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07DJWBYKP",
+     "title": "Cyberpunk 2077 - PlayStation 4",
+     "brand": "WB Games",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B08JHVG9ZJ",
+     "title": "Marvel's Spider-Man: Miles Morales Launch Edition - PlayStation 4",
+     "brand": "PlayStation",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B08JHQ4NBB",
+     "title": "Sackboy: A Big Adventure - PlayStation 4",
+     "brand": "PlayStation",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B08BJ63ZH6",
+     "title": "NexiGo 2021 Playstation 4 PS4 Slim 1TB Console Holiday Bundle, Light & Slim PS4 System, 1TB Hard Drive with NexiGo Charging Station Dock Bundle",
+     "brand": "NexiGo",
+     "label": "Irrelevant"
+    }
+   ],
+   "others": {
+    "bge": 0.8906,
+    "qwen3": 0.8719,
+    "teacher": 0.9999
+   },
+   "headline": "PS4 games \u2192 the PS5",
+   "suit": "consoles"
+  },
+  {
+   "query_id": 9651,
+   "query": "apple airpods without case",
+   "query_used": "apple airpods without case",
+   "note": "'Without case' is the hard part. Keyword search shows AirPods bundles and case covers; RankForge puts the AirPods themselves first.",
+   "ndcg": {
+    "bm25": 0.4723,
+    "rankforge": 0.9886
+   },
+   "bm25": [
+    {
+     "product_id": "B07PYLT6DN",
+     "title": "Apple AirPods with Wireless Charging Case",
+     "brand": "Apple",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07SJJ7FTJ",
+     "title": "(Renewed) Apple AirPods with Wireless Charging Case - White",
+     "brand": "Apple",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07SKLLYTW",
+     "title": "(Renewed) Apple AirPods 2 with Charging Case - White",
+     "brand": "Apple",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07RLVXV5B",
+     "title": "AirPods Case, Full Protective Silicone AirPods Accessories Cover Compatible with Apple AirPods 1&2 Wireless and Wired Charging Case(Front LED Visible),Black",
+     "brand": "SATLITOG",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B09G6F6WCY",
+     "title": "Thick AirPods Case Cover 2nd/1st Generation with Keychain&Carabiner,Full Protective Silicone Case AirPods Compatible for Apple AirPods Wired&Wireless Charging Case for Woman Men,Blue",
+     "brand": "Risehigh",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B09B6Z3SK6",
+     "title": "Faith Can Move Mountains AirPods Case Protective Cover,Matching Airpods Anti-Lost Hook,Black Skin Charging Case Cover for Apple AirPods 2 and 1 (Black)",
+     "brand": "Jaustee",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B08XX7MTKL",
+     "title": "Airpods Case Cover, LELONG Soft Silicone Protective Case Cover with Keychain for Apple Airpods 2nd 1st Charging Case Men Women [Front LED Visible]",
+     "brand": "Lelong",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B089H1XRTQ",
+     "title": "Deppa Soft Protective Airpods Pro Case Cover Silicone Skin for Apple Airpod Pro 2019 Without Keychain (Front LED Visible) (hinged) (Sky Blue)",
+     "brand": "Deppa",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07PXGQC1Q",
+     "title": "Apple AirPods (2nd Generation)",
+     "brand": "Apple",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08ZXKBRN2",
+     "title": "Maxjoy Compatible AirPods Pro Case Cover, Clear Butterfly Case Cute Protective Soft Shockproof Case with Keychain for Girls Women Men Compatible with Apple AirPods Pro 2019 Wireless Charging Case,Blue",
+     "brand": "Maxjoy",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07SK76S84",
+     "title": "Airpods Case, Full Body Protection and Durable TPU Waterproof and Shockproof Case Charging Earphone Cover with Anti-Lost Carabiner for Apple Airpods 1 and 2 Charging Box (Dark Blue)",
+     "brand": "EVERITES",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B09CD8KS8D",
+     "title": "VOFUOE for AirPods Case 2&1 with Keychain\u00a0Pop Fidget Sensory Toys Push Bubble it Cases Soft Silicone Apple AirPod Cover Shockproof Stress Reliever Pop Sound Case for AirPods 2&1(Blue Red)",
+     "brand": "VOFUOE",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B08YYK8FJN",
+     "title": "wenew Protective Case Cover Designed for Apple Airpods Pro 2019, Cute Fadeless Patterns Shockproof Hard Case Cover with Portable Keychain for Girls Women Men (Blue)",
+     "brand": "wenew",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B09CTT9DS2",
+     "title": "Halloween Airpods Pro Case Cover, Cool 2 Pack Luminous Skull & Pumpkin Airpod Case, Cute 3D Cartoon Funny Character Soft Silicone Case Compatible with AirPod Pro Case for Kids Boys Girls with Keychain",
+     "brand": "Skyconser",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B09DFQQ5V2",
+     "title": "Dexnor Compatible with Airpods Pro Case Clear Hard PC & Silicone Protective Cover [LED Visible] [Supports Wireless Charging] 360 Full Body Skin for Men Boys - Black",
+     "brand": "Dexnor",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B08C4KWM9T",
+     "title": "Bose QuietComfort Noise Cancelling Earbuds - Bluetooth Wireless Earphones, Triple Black, the World's Most Effective Noise Cancelling Earbuds",
+     "brand": "Bose",
+     "label": "Substitute"
+    }
+   ],
+   "rankforge": [
+    {
+     "product_id": "B07PXGQC1Q",
+     "title": "Apple AirPods (2nd Generation)",
+     "brand": "Apple",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07SJJ7FTJ",
+     "title": "(Renewed) Apple AirPods with Wireless Charging Case - White",
+     "brand": "Apple",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07PYLT6DN",
+     "title": "Apple AirPods with Wireless Charging Case",
+     "brand": "Apple",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B09DFQQ5V2",
+     "title": "Dexnor Compatible with Airpods Pro Case Clear Hard PC & Silicone Protective Cover [LED Visible] [Supports Wireless Charging] 360 Full Body Skin for Men Boys - Black",
+     "brand": "Dexnor",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07SKLLYTW",
+     "title": "(Renewed) Apple AirPods 2 with Charging Case - White",
+     "brand": "Apple",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B09CD8KS8D",
+     "title": "VOFUOE for AirPods Case 2&1 with Keychain\u00a0Pop Fidget Sensory Toys Push Bubble it Cases Soft Silicone Apple AirPod Cover Shockproof Stress Reliever Pop Sound Case for AirPods 2&1(Blue Red)",
+     "brand": "VOFUOE",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B09G6F6WCY",
+     "title": "Thick AirPods Case Cover 2nd/1st Generation with Keychain&Carabiner,Full Protective Silicone Case AirPods Compatible for Apple AirPods Wired&Wireless Charging Case for Woman Men,Blue",
+     "brand": "Risehigh",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07RLVXV5B",
+     "title": "AirPods Case, Full Protective Silicone AirPods Accessories Cover Compatible with Apple AirPods 1&2 Wireless and Wired Charging Case(Front LED Visible),Black",
+     "brand": "SATLITOG",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B08ZXKBRN2",
+     "title": "Maxjoy Compatible AirPods Pro Case Cover, Clear Butterfly Case Cute Protective Soft Shockproof Case with Keychain for Girls Women Men Compatible with Apple AirPods Pro 2019 Wireless Charging Case,Blue",
+     "brand": "Maxjoy",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B08C4KWM9T",
+     "title": "Bose QuietComfort Noise Cancelling Earbuds - Bluetooth Wireless Earphones, Triple Black, the World's Most Effective Noise Cancelling Earbuds",
+     "brand": "Bose",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B09CTT9DS2",
+     "title": "Halloween Airpods Pro Case Cover, Cool 2 Pack Luminous Skull & Pumpkin Airpod Case, Cute 3D Cartoon Funny Character Soft Silicone Case Compatible with AirPod Pro Case for Kids Boys Girls with Keychain",
+     "brand": "Skyconser",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B08XX7MTKL",
+     "title": "Airpods Case Cover, LELONG Soft Silicone Protective Case Cover with Keychain for Apple Airpods 2nd 1st Charging Case Men Women [Front LED Visible]",
+     "brand": "Lelong",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B09B6Z3SK6",
+     "title": "Faith Can Move Mountains AirPods Case Protective Cover,Matching Airpods Anti-Lost Hook,Black Skin Charging Case Cover for Apple AirPods 2 and 1 (Black)",
+     "brand": "Jaustee",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B07SK76S84",
+     "title": "Airpods Case, Full Body Protection and Durable TPU Waterproof and Shockproof Case Charging Earphone Cover with Anti-Lost Carabiner for Apple Airpods 1 and 2 Charging Box (Dark Blue)",
+     "brand": "EVERITES",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B08YYK8FJN",
+     "title": "wenew Protective Case Cover Designed for Apple Airpods Pro 2019, Cute Fadeless Patterns Shockproof Hard Case Cover with Portable Keychain for Girls Women Men (Blue)",
+     "brand": "wenew",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B089H1XRTQ",
+     "title": "Deppa Soft Protective Airpods Pro Case Cover Silicone Skin for Apple Airpod Pro 2019 Without Keychain (Front LED Visible) (hinged) (Sky Blue)",
+     "brand": "Deppa",
+     "label": "Complement"
+    }
+   ],
+   "others": {
+    "bge": 0.3533,
+    "qwen3": 0.3584,
+    "teacher": 0.9854
+   },
+   "headline": "Understands \u201cwithout case\u201d",
+   "suit": "home"
+  },
+  {
+   "query_id": 44041,
+   "query": "galaxy s9 plus",
+   "query_used": "galaxy s9 plus",
+   "note": "Keyword search starts with a privacy screen and a wallet case. RankForge puts four Galaxy S9+ phones first.",
+   "ndcg": {
+    "bm25": 0.6125,
+    "rankforge": 0.9927
+   },
+   "bm25": [
+    {
+     "product_id": "B089RFZ46V",
+     "title": "Galaxy S9 Plus /S8 Plus Privacy Screen Protector, Tempered Glass HD Clear [Anti-spy] [9H Hardenss] [Case Friendly] [Easy Installation] Premium Protective Film,For Samsung Galaxy S9 Plus/S8 Plus",
+     "brand": "VITAVELAAA",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B08794S956",
+     "title": "Harryshell 12 Card Slots Detachable Magnetic Wallet PU Leather Flip Protective Case Wrist Strap Kickstand for Samsung Galaxy S9 Plus (2018) (Not fit S9) (Flower Purple)",
+     "brand": "Harryshell",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B083B62LR1",
+     "title": "Samsung Galaxy S9+ Plus G965U 64GB 6GB RAM 6.2 Display IP68 Water Resistance TMobile GSM Unlocked - Midnight Black",
+     "brand": "Samsung Electronics",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07TXM3251",
+     "title": "Samsung Galaxy S9 G960U 64GB Unlocked [Midnight Black]",
+     "brand": "Samsung Electronics",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07XBWTNZ8",
+     "title": "apiker 4 Pack Screen Protector Compatible with Samsung Galaxy S9 Plus 6.2 Inches, Soft TPU Film Support Fingerprint Sensor",
+     "brand": "apiker",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B079JXY4TJ",
+     "title": "SAMSUNG Galaxy S9+ Factory Unlocked Smartphone 64GB - Midnight Black",
+     "brand": "Samsung Electronics",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07C65VV3R",
+     "title": "Samsung Galaxy S9+, 64GB, Midnight Black - For GSM (Renewed)",
+     "brand": "Samsung Electronics",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07VYTLC6Q",
+     "title": "Samsung Galaxy S9, 64GB, Midnight Black - Fully Unlocked (Renewed)",
+     "brand": "Samsung Electronics",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07B8M5R45",
+     "title": "Samsung Galaxy S9+ G965F (International Version), 64GB, GSM, Factory Unlocked Smartphone - Titanium Gray",
+     "brand": "Samsung Electronics",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07PFL29FR",
+     "title": "Samsung Galaxy S10+, 128GB, Prism White - Unlocked (Renewed)",
+     "brand": "Samsung Electronics",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B0788ZD69Z",
+     "title": "(Renewed) Samsung Galaxy S8+, 64GB, Midnight Black - Fully Unlocked",
+     "brand": "Samsung Electronics",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07H8PXT7K",
+     "title": "Samsung Galaxy Note 9, 128GB, Lavender Purple - Unlocked (Renewed)",
+     "brand": "Samsung Electronics",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07P6SWG7T",
+     "title": "Samsung Galaxy S10e, 128GB, Prism Black - GSM Carriers (Renewed)",
+     "brand": "Samsung Electronics",
+     "label": "Substitute"
+    }
+   ],
+   "rankforge": [
+    {
+     "product_id": "B083B62LR1",
+     "title": "Samsung Galaxy S9+ Plus G965U 64GB 6GB RAM 6.2 Display IP68 Water Resistance TMobile GSM Unlocked - Midnight Black",
+     "brand": "Samsung Electronics",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B079JXY4TJ",
+     "title": "SAMSUNG Galaxy S9+ Factory Unlocked Smartphone 64GB - Midnight Black",
+     "brand": "Samsung Electronics",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07C65VV3R",
+     "title": "Samsung Galaxy S9+, 64GB, Midnight Black - For GSM (Renewed)",
+     "brand": "Samsung Electronics",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07B8M5R45",
+     "title": "Samsung Galaxy S9+ G965F (International Version), 64GB, GSM, Factory Unlocked Smartphone - Titanium Gray",
+     "brand": "Samsung Electronics",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08794S956",
+     "title": "Harryshell 12 Card Slots Detachable Magnetic Wallet PU Leather Flip Protective Case Wrist Strap Kickstand for Samsung Galaxy S9 Plus (2018) (Not fit S9) (Flower Purple)",
+     "brand": "Harryshell",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07VYTLC6Q",
+     "title": "Samsung Galaxy S9, 64GB, Midnight Black - Fully Unlocked (Renewed)",
+     "brand": "Samsung Electronics",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07XBWTNZ8",
+     "title": "apiker 4 Pack Screen Protector Compatible with Samsung Galaxy S9 Plus 6.2 Inches, Soft TPU Film Support Fingerprint Sensor",
+     "brand": "apiker",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B089RFZ46V",
+     "title": "Galaxy S9 Plus /S8 Plus Privacy Screen Protector, Tempered Glass HD Clear [Anti-spy] [9H Hardenss] [Case Friendly] [Easy Installation] Premium Protective Film,For Samsung Galaxy S9 Plus/S8 Plus",
+     "brand": "VITAVELAAA",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07TXM3251",
+     "title": "Samsung Galaxy S9 G960U 64GB Unlocked [Midnight Black]",
+     "brand": "Samsung Electronics",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B0788ZD69Z",
+     "title": "(Renewed) Samsung Galaxy S8+, 64GB, Midnight Black - Fully Unlocked",
+     "brand": "Samsung Electronics",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07PFL29FR",
+     "title": "Samsung Galaxy S10+, 128GB, Prism White - Unlocked (Renewed)",
+     "brand": "Samsung Electronics",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07H8PXT7K",
+     "title": "Samsung Galaxy Note 9, 128GB, Lavender Purple - Unlocked (Renewed)",
+     "brand": "Samsung Electronics",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07P6SWG7T",
+     "title": "Samsung Galaxy S10e, 128GB, Prism Black - GSM Carriers (Renewed)",
+     "brand": "Samsung Electronics",
+     "label": "Substitute"
+    }
+   ],
+   "others": {
+    "bge": 0.8335,
+    "qwen3": 0.9402,
+    "teacher": 0.9914
+   },
+   "headline": "Cases \u2192 the phones",
+   "suit": "phones"
+  },
+  {
+   "query_id": 53879,
+   "query": "ipad mini four",
+   "query_used": "ipad mini four",
+   "note": "The shopper typed 'four' as a word. Keyword search shows cases; RankForge understands they mean the iPad Mini 4 and shows the tablets.",
+   "ndcg": {
+    "bm25": 0.4742,
+    "rankforge": 0.9999
+   },
+   "bm25": [
+    {
+     "product_id": "B01551U05I",
+     "title": "Snugg iPad Mini 5 (2019) & iPad Mini 4 (2015) Leather Case, Flip Stand Cover - Black",
+     "brand": "Snugg",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B01597GXJU",
+     "title": "amFilm Glass Screen Protector for iPad Mini 5 (2019) and iPad Mini 4, Tempered Glass",
+     "brand": "amFilm",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07SW33KW2",
+     "title": "iPad Mini 5/ Mini 4 Keyboard Case - 360\u00b0 Rotatable 180 Flip- 7 Colors Backlit - Wireless Smart Folio Auto Sleep/Wake Hard Cover fit iPad Mini 5 2019(5th Gen)/ iPad Mini 4 2015, Black",
+     "brand": "GreenLaw",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07QNTVPN7",
+     "title": "SUPCASE [Unicorn Beetle Pro Series] Design for iPad Mini 5 Case, with Built-In Screen Protector Full-body Rugged Kickstand Hybrid Case for iPad Mini 5 (2019 release) & iPad Mini 4 (Black)",
+     "brand": "SUPCASE",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B00HRM5TZA",
+     "title": "JETech Case for iPad Mini 1 2 3 (NOT for iPad Mini 4), Smart Cover with Auto Sleep/Wake, Black",
+     "brand": "JETech",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B07CXSTN38",
+     "title": "iPad Mini 5 Case for Kids | TSQ Defender Bumper Protection Case for iPad Mini 4 | Mini iPad Case 5th Generation Rugged Shockproof with Rotating Stand, Hand Strap & Shoulder Strap for Girls Boys | Red",
+     "brand": "TSQ",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B0744W8WB2",
+     "title": "Apple iPad Mini 4 16gb Space Gray (Renewed)",
+     "brand": "Apple",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B072QDWZ5W",
+     "title": "(2 Pack) Supershieldz Designed for Apple iPad Mini 5 (2019) and iPad Mini 4 Tempered Glass Screen Protector, Anti Scratch, Bubble Free",
+     "brand": "Supershieldz",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B076VX1WJ6",
+     "title": "Apple iPad Mini 4, 32GB, Space Gray - WiFi (Renewed)",
+     "brand": "Apple",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07GBGQD76",
+     "title": "Apple iPad Mini 4, 16GB, Space Gray - WiFi (Renewed)",
+     "brand": "Apple",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07PRD2NQ7",
+     "title": "2019 Apple iPad Mini (Wi-Fi, 64GB) - Space Gray",
+     "brand": "Apple",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B00Z7T2I54",
+     "title": "OTTERBOX DEFENDER SERIES Case for iPad Mini 4 (ONLY) - Retail Packaging - BLACK",
+     "brand": "OtterBox",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07R27ZBFP",
+     "title": "i-Blason Cosmo Case for iPad Mini 5 2019 / iPad Mini 4, [Built-in Screen Protector] Full-Body Folding Stand Protective Case Cover with Auto Sleep/Wake, Marble, 7.9\"",
+     "brand": "i-Blason",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07SWR8QZL",
+     "title": "Apple iPad Mini 4, 64GB with Retina Display, Wi-Fi + Cellular, Space Gray (Renewed)",
+     "brand": "Apple",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B071YMZ4LD",
+     "title": "USB Charger, Anker Elite Dual Port 24W Wall Charger, PowerPort 2 with PowerIQ and Foldable Plug, for iPhone 11/Xs/XS Max/XR/X/8/7/6/Plus, iPad Pro/Air 2/Mini 3/Mini 4, Samsung S4/S5, and More",
+     "brand": "Anker",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B086HB336T",
+     "title": "Dcibit Phone Charger [3/6/10ft], Long Braided Cables, Fast Charging Power Charger Cords for iPhone 12/SE/11/11 Pro/11Pro Max/XS/XR/8/7/6S Plus, iPad mini/2/3/4, iPro Air2/3/4th gen, iPod Touch Charger",
+     "brand": "Kemier Star",
+     "label": "Complement"
+    }
+   ],
+   "rankforge": [
+    {
+     "product_id": "B07GBGQD76",
+     "title": "Apple iPad Mini 4, 16GB, Space Gray - WiFi (Renewed)",
+     "brand": "Apple",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B0744W8WB2",
+     "title": "Apple iPad Mini 4 16gb Space Gray (Renewed)",
+     "brand": "Apple",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B076VX1WJ6",
+     "title": "Apple iPad Mini 4, 32GB, Space Gray - WiFi (Renewed)",
+     "brand": "Apple",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07SWR8QZL",
+     "title": "Apple iPad Mini 4, 64GB with Retina Display, Wi-Fi + Cellular, Space Gray (Renewed)",
+     "brand": "Apple",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07PRD2NQ7",
+     "title": "2019 Apple iPad Mini (Wi-Fi, 64GB) - Space Gray",
+     "brand": "Apple",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B00Z7T2I54",
+     "title": "OTTERBOX DEFENDER SERIES Case for iPad Mini 4 (ONLY) - Retail Packaging - BLACK",
+     "brand": "OtterBox",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07R27ZBFP",
+     "title": "i-Blason Cosmo Case for iPad Mini 5 2019 / iPad Mini 4, [Built-in Screen Protector] Full-Body Folding Stand Protective Case Cover with Auto Sleep/Wake, Marble, 7.9\"",
+     "brand": "i-Blason",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B072QDWZ5W",
+     "title": "(2 Pack) Supershieldz Designed for Apple iPad Mini 5 (2019) and iPad Mini 4 Tempered Glass Screen Protector, Anti Scratch, Bubble Free",
+     "brand": "Supershieldz",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B01551U05I",
+     "title": "Snugg iPad Mini 5 (2019) & iPad Mini 4 (2015) Leather Case, Flip Stand Cover - Black",
+     "brand": "Snugg",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07SW33KW2",
+     "title": "iPad Mini 5/ Mini 4 Keyboard Case - 360\u00b0 Rotatable 180 Flip- 7 Colors Backlit - Wireless Smart Folio Auto Sleep/Wake Hard Cover fit iPad Mini 5 2019(5th Gen)/ iPad Mini 4 2015, Black",
+     "brand": "GreenLaw",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B01597GXJU",
+     "title": "amFilm Glass Screen Protector for iPad Mini 5 (2019) and iPad Mini 4, Tempered Glass",
+     "brand": "amFilm",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07QNTVPN7",
+     "title": "SUPCASE [Unicorn Beetle Pro Series] Design for iPad Mini 5 Case, with Built-In Screen Protector Full-body Rugged Kickstand Hybrid Case for iPad Mini 5 (2019 release) & iPad Mini 4 (Black)",
+     "brand": "SUPCASE",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B00HRM5TZA",
+     "title": "JETech Case for iPad Mini 1 2 3 (NOT for iPad Mini 4), Smart Cover with Auto Sleep/Wake, Black",
+     "brand": "JETech",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B07CXSTN38",
+     "title": "iPad Mini 5 Case for Kids | TSQ Defender Bumper Protection Case for iPad Mini 4 | Mini iPad Case 5th Generation Rugged Shockproof with Rotating Stand, Hand Strap & Shoulder Strap for Girls Boys | Red",
+     "brand": "TSQ",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B071YMZ4LD",
+     "title": "USB Charger, Anker Elite Dual Port 24W Wall Charger, PowerPort 2 with PowerIQ and Foldable Plug, for iPhone 11/Xs/XS Max/XR/X/8/7/6/Plus, iPad Pro/Air 2/Mini 3/Mini 4, Samsung S4/S5, and More",
+     "brand": "Anker",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B086HB336T",
+     "title": "Dcibit Phone Charger [3/6/10ft], Long Braided Cables, Fast Charging Power Charger Cords for iPhone 12/SE/11/11 Pro/11Pro Max/XS/XR/8/7/6S Plus, iPad mini/2/3/4, iPro Air2/3/4th gen, iPod Touch Charger",
+     "brand": "Kemier Star",
+     "label": "Complement"
+    }
+   ],
+   "others": {
+    "bge": 0.8021,
+    "qwen3": 0.9953,
+    "teacher": 0.9975
+   },
+   "headline": "Reads \u201cfour\u201d as the iPad Mini 4",
+   "suit": "tablets"
+  },
+  {
+   "query_id": 54672,
+   "query": "iphone xs pro",
+   "query_used": "iphone xs pro",
+   "note": "Keyword search sees 'iphone' and 'pro' in screen-protector titles. RankForge knows the shopper wants a phone.",
+   "ndcg": {
+    "bm25": 0.377,
+    "rankforge": 1.0
+   },
+   "bm25": [
+    {
+     "product_id": "B07JFVM28K",
+     "title": "Fotbor for iPhone Xs Max/iPhone 11 Pro Max Privacy Screen Protector, 2 Pack iPhone Xs Max Screen Protector/iPhone 11 Pro Max Screen Portector 6.5 Inch 9H Hardness Tempered Glass Anti Spy Case Friendly",
+     "brand": "Fotbor",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07QMZPV8M",
+     "title": "Purity Screen Protector for Apple iPhone 11 Pro/iPhone Xs/iPhone X - 3 Pack (w/Installation Frame) Tempered Glass Screen Protector Compatible iPhone XS/X/11Pro (3 Pack) [Fit with Most Cases]",
+     "brand": "Purity",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07515P7PT",
+     "title": "JETech Screen Protector for iPhone 11 Pro, for iPhone Xs, for iPhone X, 5.8-Inch, Tempered Glass Film, 2-Pack",
+     "brand": "JETech",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07VLYNWX9",
+     "title": "Mkeke Compatible with iPhone 11 Pro Screen Protector, iPhone X Screen Protector, iPhone Xs Tempered Glass Screen Protector All 5.8 inch New iPhone [3-Pack]",
+     "brand": "Mkeke",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07GZQBVPC",
+     "title": "JETech Screen Protector for iPhone 11 Pro Max and iPhone Xs Max 6.5-Inch, Tempered Glass Film, 2-Pack",
+     "brand": "JETech",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07YFYKVMZ",
+     "title": "Mkeke Compatible with iPhone 11 Pro Max Screen Protector, iPhone Xs Max Screen Protector Tempered Glass -3 Pack 6.5\"",
+     "brand": "Mkeke",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07H1DHJBV",
+     "title": "Ailun Screen Protector Compatible for iPhone 11 Pro Max/iPhone Xs Max 3 Pack 6.5 Inch 2019/2018 Release Case Friendly Tempered Glass",
+     "brand": "Ailun",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B075S8V728",
+     "title": "Ailun for Apple iPhone 11 Pro/iPhone Xs/iPhone X Screen Protector,3 Pack,5.8 Inch Display,Tempered Glass 2.5D Edge Work Most Case[NOT for iPhone 11,6.1 inch]",
+     "brand": "Ailun",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B073DLZWX7",
+     "title": "Maxboost Screen Protector for Apple iPhone Xs & iPhone X & iPhone 11 Pro (3 Packs, Clear) 0.25mm Tempered Glass Screen Protector with Advanced Clarity [3D Touch] Work w/Most Case 99% Touch Accurate",
+     "brand": "Maxboost",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07FQY28GR",
+     "title": "TETHYS Glass Screen Protector Designed for Apple iPhone 11 Pro Max/iPhone Xs Max (6.5\") [Edge to Edge Coverage] Full Protection Durable Tempered Glass [Guidance Frame Included] - Pack of 3",
+     "brand": "TETHYS",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07KMDX68M",
+     "title": "Mothca Matte Screen Protector for iPhone Xs Max/iPhone 11 Pro Max Anti-Glare & Anti-Fingerprint Tempered Glass Clear Film Case Friendly 3D Touch Easy Install Bubble Free - Smooth as Silk",
+     "brand": "Mothca",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07SC58QBW",
+     "title": "(Renewed) Apple iPhone XS, US Version, 64GB, Space Gray - Unlocked",
+     "brand": "Apple",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07QC4K9BH",
+     "title": "(2 Pack) Supershieldz Designed for Apple iPhone 11 Pro Max and iPhone Xs Max (6.5 inch) (Privacy) Anti Spy Tempered Glass Screen Protector with (Easy Installation Tray) Anti Scratch, Bubble Free",
+     "brand": "Supershieldz",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07FP41MC5",
+     "title": "Trianium (3 Packs) Screen Protector Designed for Apple iPhone 11 Pro Max, iPhone XS Max (6.5\" 2018) Premium HD Clarity 0.25mm Tempered Glass Screen Protector Easy Installation Alignment Case (3-Pack)",
+     "brand": "Trianium",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07K8RNW7H",
+     "title": "(Renewed) Apple iPhone XS Max, US Version, 64GB, Space Gray - Unlocked",
+     "brand": "Apple",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07ZQSKGLZ",
+     "title": "Apple iPhone 11 Pro Max, US Version, 512GB, Midnight Green - Unlocked (Renewed)",
+     "brand": "Apple",
+     "label": "Exact"
+    }
+   ],
+   "rankforge": [
+    {
+     "product_id": "B07SC58QBW",
+     "title": "(Renewed) Apple iPhone XS, US Version, 64GB, Space Gray - Unlocked",
+     "brand": "Apple",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07K8RNW7H",
+     "title": "(Renewed) Apple iPhone XS Max, US Version, 64GB, Space Gray - Unlocked",
+     "brand": "Apple",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07ZQSKGLZ",
+     "title": "Apple iPhone 11 Pro Max, US Version, 512GB, Midnight Green - Unlocked (Renewed)",
+     "brand": "Apple",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B075S8V728",
+     "title": "Ailun for Apple iPhone 11 Pro/iPhone Xs/iPhone X Screen Protector,3 Pack,5.8 Inch Display,Tempered Glass 2.5D Edge Work Most Case[NOT for iPhone 11,6.1 inch]",
+     "brand": "Ailun",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07YFYKVMZ",
+     "title": "Mkeke Compatible with iPhone 11 Pro Max Screen Protector, iPhone Xs Max Screen Protector Tempered Glass -3 Pack 6.5\"",
+     "brand": "Mkeke",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07GZQBVPC",
+     "title": "JETech Screen Protector for iPhone 11 Pro Max and iPhone Xs Max 6.5-Inch, Tempered Glass Film, 2-Pack",
+     "brand": "JETech",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07JFVM28K",
+     "title": "Fotbor for iPhone Xs Max/iPhone 11 Pro Max Privacy Screen Protector, 2 Pack iPhone Xs Max Screen Protector/iPhone 11 Pro Max Screen Portector 6.5 Inch 9H Hardness Tempered Glass Anti Spy Case Friendly",
+     "brand": "Fotbor",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07H1DHJBV",
+     "title": "Ailun Screen Protector Compatible for iPhone 11 Pro Max/iPhone Xs Max 3 Pack 6.5 Inch 2019/2018 Release Case Friendly Tempered Glass",
+     "brand": "Ailun",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07FQY28GR",
+     "title": "TETHYS Glass Screen Protector Designed for Apple iPhone 11 Pro Max/iPhone Xs Max (6.5\") [Edge to Edge Coverage] Full Protection Durable Tempered Glass [Guidance Frame Included] - Pack of 3",
+     "brand": "TETHYS",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07KMDX68M",
+     "title": "Mothca Matte Screen Protector for iPhone Xs Max/iPhone 11 Pro Max Anti-Glare & Anti-Fingerprint Tempered Glass Clear Film Case Friendly 3D Touch Easy Install Bubble Free - Smooth as Silk",
+     "brand": "Mothca",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B073DLZWX7",
+     "title": "Maxboost Screen Protector for Apple iPhone Xs & iPhone X & iPhone 11 Pro (3 Packs, Clear) 0.25mm Tempered Glass Screen Protector with Advanced Clarity [3D Touch] Work w/Most Case 99% Touch Accurate",
+     "brand": "Maxboost",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07FP41MC5",
+     "title": "Trianium (3 Packs) Screen Protector Designed for Apple iPhone 11 Pro Max, iPhone XS Max (6.5\" 2018) Premium HD Clarity 0.25mm Tempered Glass Screen Protector Easy Installation Alignment Case (3-Pack)",
+     "brand": "Trianium",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07515P7PT",
+     "title": "JETech Screen Protector for iPhone 11 Pro, for iPhone Xs, for iPhone X, 5.8-Inch, Tempered Glass Film, 2-Pack",
+     "brand": "JETech",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07QC4K9BH",
+     "title": "(2 Pack) Supershieldz Designed for Apple iPhone 11 Pro Max and iPhone Xs Max (6.5 inch) (Privacy) Anti Spy Tempered Glass Screen Protector with (Easy Installation Tray) Anti Scratch, Bubble Free",
+     "brand": "Supershieldz",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07QMZPV8M",
+     "title": "Purity Screen Protector for Apple iPhone 11 Pro/iPhone Xs/iPhone X - 3 Pack (w/Installation Frame) Tempered Glass Screen Protector Compatible iPhone XS/X/11Pro (3 Pack) [Fit with Most Cases]",
+     "brand": "Purity",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07VLYNWX9",
+     "title": "Mkeke Compatible with iPhone 11 Pro Screen Protector, iPhone X Screen Protector, iPhone Xs Tempered Glass Screen Protector All 5.8 inch New iPhone [3-Pack]",
+     "brand": "Mkeke",
+     "label": "Complement"
+    }
+   ],
+   "others": {
+    "bge": 0.3705,
+    "qwen3": 0.5899,
+    "teacher": 0.6156
+   },
+   "headline": "Screen protectors \u2192 the phones",
+   "suit": "phones"
+  },
+  {
+   "query_id": 5665,
+   "query": "I want a google chromebook, that converts to a tablet, and it has to have a full size keyboard. ",
+   "query_used": "I want a google chromebook, that converts to a tablet, and it has to have a full size keyboard.",
+   "note": "A long, chat-style request, like one an AI assistant might pass on. RankForge beats keyword search (which ranks a Chromecast at #4), but the big ready-made models do better on this kind of request.",
+   "ndcg": {
+    "bm25": 0.693,
+    "rankforge": 0.7923
+   },
+   "bm25": [
+    {
+     "product_id": "B07L24TWSG",
+     "title": "Acer Chromebook 514, CB514-1HT-C6EV, Intel Celeron N3450, 14\" Full HD Touch Display, 4GB LPDDR4, 64GB eMMC, Backlit Keyboard, Google Chrome",
+     "brand": "Acer",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B0858N8CGX",
+     "title": "Acer Chromebook 314, Intel Celeron N4000, 14\" Full HD Display, 4GB LPDDR4, 64GB eMMC, Gigabit WiFi, Google Chrome, CB314-1H-C884",
+     "brand": "Acer",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07H5B75SY",
+     "title": "ASUS Chromebook C223 11.6\" HD Chromebook Laptop, Intel Dual-Core Celeron N3350 Processor (up to 2.4GHz), 4GB RAM, 32GB eMMC Storage, Premium Design, Red, C223NA-DH02-RD",
+     "brand": "ASUS",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B015UKRNGS",
+     "title": "Google Chromecast - Streaming Device with HDMI Cable - Stream Shows, Music, Photos, and Sports from Your Phone to Your TV",
+     "brand": "Google",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B07R2YBG94",
+     "title": "ASUS Chromebook Flip C214MA-YS02T 11.6\u201d Ruggedized and Water Resistant Chromebook, 360 Touchscreen Convertible, Intel N4000, 4GB DDR4 RAM, 32GB Storage, Mil STD design, Chrome OS, Black",
+     "brand": "ASUS",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08ZLF99VD",
+     "title": "ASUS Chromebook Flip C433 2 in 1 Laptop, 14\" Touchscreen FHD NanoEdge Display, Intel Core m3-8100Y Processor, 8GB RAM, 64GB eMMC Storage, Backlit Keyboard, Silver, Chrome OS, C433TA-AS384T",
+     "brand": "ASUS",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07VXXG5WZ",
+     "title": "HP Chromebook X360 12-Inch HD+ Touchscreen Laptop, Intel Celeron N4000, 4. GB SDRAM, 32 GB eMMC, Chrome (12b-ca0010nr, Ceramic White)",
+     "brand": "HP",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07GLV1VC7",
+     "title": "Lenovo Chromebook S330 Laptop, 14-Inch FHD (1920 x 1080) Display, MediaTek MT8173C Processor, 4GB LPDDR3, 64GB eMMC, Chrome OS, 81JW0000US, Business Black",
+     "brand": "Lenovo",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07KF1TC9T",
+     "title": "Lenovo Chromebook S330 Laptop, 14-Inch HD (1366 x 768) Display, MediaTek MT8173C Processor, 4GB OnBoard LPDDR3, 32GB eMMC SSD, Chrome OS, 81JW0001US, Black",
+     "brand": "Lenovo",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07VZ39199",
+     "title": "HP Chromebook x360 14-inch HD Touchscreen Laptop, Intel Celeron N4000, 4 GB RAM, 32 GB eMMC, Chrome (14b-ca0010nr, Ceramic White/Mineral Silver)",
+     "brand": "HP",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07GM2J11Q",
+     "title": "Lenovo Chromebook C330 2-in-1 Convertible Laptop, 11.6-Inch HD (1366 x 768) IPS Display, MediaTek MT8173C Processor, 4GB LPDDR3, 64 GB eMMC, Chrome OS, 81HY0000US, Blizzard White",
+     "brand": "Lenovo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B01N74KH32",
+     "title": "COSSINI Black Superior Vegan Leather Business Portfolio with Zipper \u2013 Padfolio All-in-One - Smartest Protective 10.1 Inch Tablet Sleeve, Presentation Slot, Solar Calculator, Card Storage, Writing Pad",
+     "brand": "COSSINI",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B07N6S4SY1",
+     "title": "ASUS VivoBook L203MA Ultra-Thin Laptop, Intel Celeron N4000 Processor, 4GB LPDDR4, 64GB eMMC, 11.6\u201d HD, USB-C, Windows 10 in S Mode (Switchable to Pro), L203MA-DS04, One Year of Microsoft Office 365",
+     "brand": "ASUS",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B004S8F7QM",
+     "title": "Cards Against Humanity",
+     "brand": "Cards Against Humanity LLC.",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B015G0EWLG",
+     "title": "Feelin Good Tees My Opinion Offended You Adult Humor T Shirt XL Black",
+     "brand": "Feelin Good Tees",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B08FRP4H2Z",
+     "title": "When This Virus is Over Graphic Novelty Sarcastic Funny T Shirt XL Black",
+     "brand": "Feelin Good Tees",
+     "label": "Irrelevant"
+    }
+   ],
+   "rankforge": [
+    {
+     "product_id": "B07L24TWSG",
+     "title": "Acer Chromebook 514, CB514-1HT-C6EV, Intel Celeron N3450, 14\" Full HD Touch Display, 4GB LPDDR4, 64GB eMMC, Backlit Keyboard, Google Chrome",
+     "brand": "Acer",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07VZ39199",
+     "title": "HP Chromebook x360 14-inch HD Touchscreen Laptop, Intel Celeron N4000, 4 GB RAM, 32 GB eMMC, Chrome (14b-ca0010nr, Ceramic White/Mineral Silver)",
+     "brand": "HP",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08ZLF99VD",
+     "title": "ASUS Chromebook Flip C433 2 in 1 Laptop, 14\" Touchscreen FHD NanoEdge Display, Intel Core m3-8100Y Processor, 8GB RAM, 64GB eMMC Storage, Backlit Keyboard, Silver, Chrome OS, C433TA-AS384T",
+     "brand": "ASUS",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07GM2J11Q",
+     "title": "Lenovo Chromebook C330 2-in-1 Convertible Laptop, 11.6-Inch HD (1366 x 768) IPS Display, MediaTek MT8173C Processor, 4GB LPDDR3, 64 GB eMMC, Chrome OS, 81HY0000US, Blizzard White",
+     "brand": "Lenovo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B0858N8CGX",
+     "title": "Acer Chromebook 314, Intel Celeron N4000, 14\" Full HD Display, 4GB LPDDR4, 64GB eMMC, Gigabit WiFi, Google Chrome, CB314-1H-C884",
+     "brand": "Acer",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07VXXG5WZ",
+     "title": "HP Chromebook X360 12-Inch HD+ Touchscreen Laptop, Intel Celeron N4000, 4. GB SDRAM, 32 GB eMMC, Chrome (12b-ca0010nr, Ceramic White)",
+     "brand": "HP",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07KF1TC9T",
+     "title": "Lenovo Chromebook S330 Laptop, 14-Inch HD (1366 x 768) Display, MediaTek MT8173C Processor, 4GB OnBoard LPDDR3, 32GB eMMC SSD, Chrome OS, 81JW0001US, Black",
+     "brand": "Lenovo",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07GLV1VC7",
+     "title": "Lenovo Chromebook S330 Laptop, 14-Inch FHD (1920 x 1080) Display, MediaTek MT8173C Processor, 4GB LPDDR3, 64GB eMMC, Chrome OS, 81JW0000US, Business Black",
+     "brand": "Lenovo",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07H5B75SY",
+     "title": "ASUS Chromebook C223 11.6\" HD Chromebook Laptop, Intel Dual-Core Celeron N3350 Processor (up to 2.4GHz), 4GB RAM, 32GB eMMC Storage, Premium Design, Red, C223NA-DH02-RD",
+     "brand": "ASUS",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07R2YBG94",
+     "title": "ASUS Chromebook Flip C214MA-YS02T 11.6\u201d Ruggedized and Water Resistant Chromebook, 360 Touchscreen Convertible, Intel N4000, 4GB DDR4 RAM, 32GB Storage, Mil STD design, Chrome OS, Black",
+     "brand": "ASUS",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B015UKRNGS",
+     "title": "Google Chromecast - Streaming Device with HDMI Cable - Stream Shows, Music, Photos, and Sports from Your Phone to Your TV",
+     "brand": "Google",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B07N6S4SY1",
+     "title": "ASUS VivoBook L203MA Ultra-Thin Laptop, Intel Celeron N4000 Processor, 4GB LPDDR4, 64GB eMMC, 11.6\u201d HD, USB-C, Windows 10 in S Mode (Switchable to Pro), L203MA-DS04, One Year of Microsoft Office 365",
+     "brand": "ASUS",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B01N74KH32",
+     "title": "COSSINI Black Superior Vegan Leather Business Portfolio with Zipper \u2013 Padfolio All-in-One - Smartest Protective 10.1 Inch Tablet Sleeve, Presentation Slot, Solar Calculator, Card Storage, Writing Pad",
+     "brand": "COSSINI",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B08FRP4H2Z",
+     "title": "When This Virus is Over Graphic Novelty Sarcastic Funny T Shirt XL Black",
+     "brand": "Feelin Good Tees",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B015G0EWLG",
+     "title": "Feelin Good Tees My Opinion Offended You Adult Humor T Shirt XL Black",
+     "brand": "Feelin Good Tees",
+     "label": "Irrelevant"
+    },
+    {
+     "product_id": "B004S8F7QM",
+     "title": "Cards Against Humanity",
+     "brand": "Cards Against Humanity LLC.",
+     "label": "Irrelevant"
+    }
+   ],
+   "others": {
+    "bge": 0.9011,
+    "qwen3": 0.9107,
+    "teacher": 0.9266
+   },
+   "label": "chromebook (long request)",
+   "headline": "Better, but big AI models win here",
+   "suit": "tablets"
+  },
+  {
+   "query_id": 61867,
+   "query": "lg refridgerators",
+   "query_used": "lg refrigerators",
+   "note": "A real customer typo. The spell checker fixes it, and RankForge shows fridges instead of mostly spare parts.",
+   "ndcg": {
+    "bm25": 0.7815,
+    "rankforge": 0.9996
+   },
+   "bm25": [
+    {
+     "product_id": "B07CVNC4ZC",
+     "title": "LG AHT73514301 LG-AHT73514301 Shelf Assembly,Refrigerator",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B00AOG6D4W",
+     "title": "LG EBR41531303 Genuine OEM Main Control Board for LG Refrigerators",
+     "brand": "LG",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B00C29G7K4",
+     "title": "LG MDS47123602 Genuine OEM Door Gasket for LG Washing Machines",
+     "brand": "LG",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B00AH5ZKFS",
+     "title": "LG AJU73753101 Genuine OEM Water Inlet Valve Assembly for LG Refrigerators",
+     "brand": "LG",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B00AH5ZI9G",
+     "title": "LG 5209JA1044A Genuine OEM Blower Fan Assembly/Blower Motor for LG Refrigerators",
+     "brand": "LG",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B07FRPW55G",
+     "title": "LG AAP73631603 Refrigerator Door Shelf Bin",
+     "brand": "LG",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B08PMJSHCX",
+     "title": "LG LRDCS2603S 26 Cu. Ft. Stainless Bottom Freezer Refrigerator",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07V576VQF",
+     "title": "LG LFXC22596S 22 cu.ft. Stainless Smart Counter-Depth Refrigerator",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07Q3S68TR",
+     "title": "LG LFCC22426S 22.8 Cu. Ft. French Door Counter-Depth Refrigerator",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07ZN4N21N",
+     "title": "LG LRFVS3006D 30 Cu.Ft. Black Stainless Smart French Door Refrigerator",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B076J241YS",
+     "title": "LG LMXS28626S 28 cu.ft. 4-Door French Door Refrigerator - Stainless Steel",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07K3PKZR4",
+     "title": "LG LFDS22520S 30 Inch French Door Refrigerator with 21.8 cu. ft. Capacity",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08CY6WQBX",
+     "title": "LG LMXS28596S 28 Cu. Ft. Smart Wi-Fi Enabled InstaView0153; Door-in-Door0174; Refrigerator",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B095PSLF5H",
+     "title": "RV Refrigerator LG LBNC10551V 10.1 Cu. Ft. Refrigerator with Bottom Freezer in Platinum Silver with Reversible Door Refrigerator",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B0741DXDXM",
+     "title": "FFHD2250TS 36 French Door Refrigerator with 22.5 cu. ft. Capacity Energy Star Multi-Level LED Lighting Store-More Shelves and External Water Dispenser in Stainless Steel",
+     "brand": "Frigidaire",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B09DTNMTGV",
+     "title": "Frigidaire EFR753-PLATINUM EFR753, 2 Door Apartment Size Refrigerator with Freezer, Retro Chrome Handle, cu ft, Platinum Series, Stainless Steel, 7.5, Silver",
+     "brand": "Frigidaire",
+     "label": "Substitute"
+    }
+   ],
+   "rankforge": [
+    {
+     "product_id": "B07ZN4N21N",
+     "title": "LG LRFVS3006D 30 Cu.Ft. Black Stainless Smart French Door Refrigerator",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B076J241YS",
+     "title": "LG LMXS28626S 28 cu.ft. 4-Door French Door Refrigerator - Stainless Steel",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07V576VQF",
+     "title": "LG LFXC22596S 22 cu.ft. Stainless Smart Counter-Depth Refrigerator",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07K3PKZR4",
+     "title": "LG LFDS22520S 30 Inch French Door Refrigerator with 21.8 cu. ft. Capacity",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B095PSLF5H",
+     "title": "RV Refrigerator LG LBNC10551V 10.1 Cu. Ft. Refrigerator with Bottom Freezer in Platinum Silver with Reversible Door Refrigerator",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08PMJSHCX",
+     "title": "LG LRDCS2603S 26 Cu. Ft. Stainless Bottom Freezer Refrigerator",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07Q3S68TR",
+     "title": "LG LFCC22426S 22.8 Cu. Ft. French Door Counter-Depth Refrigerator",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07CVNC4ZC",
+     "title": "LG AHT73514301 LG-AHT73514301 Shelf Assembly,Refrigerator",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08CY6WQBX",
+     "title": "LG LMXS28596S 28 Cu. Ft. Smart Wi-Fi Enabled InstaView0153; Door-in-Door0174; Refrigerator",
+     "brand": "LG",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07FRPW55G",
+     "title": "LG AAP73631603 Refrigerator Door Shelf Bin",
+     "brand": "LG",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B0741DXDXM",
+     "title": "FFHD2250TS 36 French Door Refrigerator with 22.5 cu. ft. Capacity Energy Star Multi-Level LED Lighting Store-More Shelves and External Water Dispenser in Stainless Steel",
+     "brand": "Frigidaire",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B09DTNMTGV",
+     "title": "Frigidaire EFR753-PLATINUM EFR753, 2 Door Apartment Size Refrigerator with Freezer, Retro Chrome Handle, cu ft, Platinum Series, Stainless Steel, 7.5, Silver",
+     "brand": "Frigidaire",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B00AH5ZKFS",
+     "title": "LG AJU73753101 Genuine OEM Water Inlet Valve Assembly for LG Refrigerators",
+     "brand": "LG",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B00AH5ZI9G",
+     "title": "LG 5209JA1044A Genuine OEM Blower Fan Assembly/Blower Motor for LG Refrigerators",
+     "brand": "LG",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B00C29G7K4",
+     "title": "LG MDS47123602 Genuine OEM Door Gasket for LG Washing Machines",
+     "brand": "LG",
+     "label": "Complement"
+    },
+    {
+     "product_id": "B00AOG6D4W",
+     "title": "LG EBR41531303 Genuine OEM Main Control Board for LG Refrigerators",
+     "brand": "LG",
+     "label": "Complement"
+    }
+   ],
+   "others": {
+    "bge": 0.9876,
+    "qwen3": 0.8999,
+    "teacher": 0.9917
+   },
+   "headline": "Typo fixed \u2192 fridges, not parts",
+   "suit": "home"
+  },
+  {
+   "query_id": 73878,
+   "query": "nintendo switch console",
+   "query_used": "nintendo switch console",
+   "note": "RankForge fails here: the shopper asked for the Switch console, and RankForge puts the cheaper Switch Lite first. Keyword search gets the exact console at #1.",
+   "ndcg": {
+    "bm25": 0.8903,
+    "rankforge": 0.723
+   },
+   "bm25": [
+    {
+     "product_id": "B01MFADJFV",
+     "title": "Nintendo Switch Console Gray Joy-Con",
+     "brand": "Nintendo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B072HJW41C",
+     "title": "Nintendo Switch 3 Items Bundle: Nintendo Switch 32GB Gaming Console with Gray Joy-Con, 64GB MicroSD Memory Card, and Mario Kart 8 Deluxe",
+     "brand": "Nintendo",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07H9HDDK7",
+     "title": "Nintendo Switch Console Bundle- Pikachu & Eevee Edition with Pokemon: Let's Go, Pikachu! + Poke Ball Plus",
+     "brand": "Nintendo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07H9HH4VS",
+     "title": "Nintendo Switch Console Bundle - Pikachu & Eevee Edition with Pokemon: Let's Go, Eevee! + Poke Ball Plus",
+     "brand": "Nintendo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B086XGHNB1",
+     "title": "Nintendo Switch Lite - Gray with 128GB SD Card for Nintendo Switch",
+     "brand": "Nintendo",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07V2BBMK4",
+     "title": "Nintendo Switch Lite - Gray",
+     "brand": "Nintendo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07YZQSC5Y",
+     "title": "Nintendo Switch w/ Gray Joy-Con + Mario Kart 8 Deluxe (Full Game Download) - Switch",
+     "brand": "Nintendo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07RGFF98S",
+     "title": "Nintendo Switch 32GB Console Video Games w/ 32GB Memory Card | Neon Red/Neon Blue Joy-Con | 1080p Resolution | 802.11ac WiFi | HDMI | Surround Sound | IR Motion Camera",
+     "brand": "Nintendo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B088JW6M94",
+     "title": "Newest Nintendo Switch Lite Game Console, Gray, 5.5\u201d Touchscreen, Built-in Plus Control Pad, W/128GB Micro SD Card, Built-in Speakers, 3.5mm Audio Jack",
+     "brand": "HESVAP",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B0894C2SXH",
+     "title": "Newest Nintendo Switch Lite Game Console, 5.5\u201d Touchscreen, Built-in Plus Control Pad, Yellow, W/ 128GB Micro SD Card, Built-in Speakers, 3.5mm Audio Jack",
+     "brand": "HESVAP",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07VJRZ62R",
+     "title": "Nintendo Switch with Gray Joy\u2011Con -\u00a0HAC-001(-01)",
+     "brand": "Nintendo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B089Q26P72",
+     "title": "Newest Nintendo Switch Lite Game Console, 5.5 inch LCD Touchscreen, Built-in Plus Control Pad, Speakers, 3.5mm Audio Jack, Speakers, with CUE 128GB Micro SD Card (Turquoise)",
+     "brand": "Nintendo",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07YFKM7N6",
+     "title": "Nintendo 32GB Switch with Gray Joy-Con Controllers - with SanDisk 128GB UHS-I microSDXC Memory Card for The Switch",
+     "brand": "Nintendo",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07VGRJDFY",
+     "title": "Nintendo Switch with Neon Blue and Neon Red Joy\u2011Con - HAC-001(-01)",
+     "brand": "Nintendo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08B3XMK2F",
+     "title": "Nintendo Switch w/ Red & Blue Joy-Con + Animal Crossing (New Horizons) Game Bundle",
+     "brand": "Nintendo",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B00AFAOAOM",
+     "title": "Nintendo Switch HAC 001 with Gray Joy-Con + Mario Kart 8 Deluxe (Full Game Download) & Animal Crossing: New Horizons (Disc) Game Bundle",
+     "brand": "Nintendo",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B087JR596S",
+     "title": "2020 Switch with Neon Blue and Red Controllers w/ 69 Value 13in1 Supper Kit Case (Earphone, LCD Film, Card Case, Silicon Case x 2pcs, Carry Bag, Wiping Cloth etc.)",
+     "brand": "HESVAP",
+     "label": "Exact"
+    }
+   ],
+   "rankforge": [
+    {
+     "product_id": "B088JW6M94",
+     "title": "Newest Nintendo Switch Lite Game Console, Gray, 5.5\u201d Touchscreen, Built-in Plus Control Pad, W/128GB Micro SD Card, Built-in Speakers, 3.5mm Audio Jack",
+     "brand": "HESVAP",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B0894C2SXH",
+     "title": "Newest Nintendo Switch Lite Game Console, 5.5\u201d Touchscreen, Built-in Plus Control Pad, Yellow, W/ 128GB Micro SD Card, Built-in Speakers, 3.5mm Audio Jack",
+     "brand": "HESVAP",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B01MFADJFV",
+     "title": "Nintendo Switch Console Gray Joy-Con",
+     "brand": "Nintendo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B089Q26P72",
+     "title": "Newest Nintendo Switch Lite Game Console, 5.5 inch LCD Touchscreen, Built-in Plus Control Pad, Speakers, 3.5mm Audio Jack, Speakers, with CUE 128GB Micro SD Card (Turquoise)",
+     "brand": "Nintendo",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07VJRZ62R",
+     "title": "Nintendo Switch with Gray Joy\u2011Con -\u00a0HAC-001(-01)",
+     "brand": "Nintendo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07V2BBMK4",
+     "title": "Nintendo Switch Lite - Gray",
+     "brand": "Nintendo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B00AFAOAOM",
+     "title": "Nintendo Switch HAC 001 with Gray Joy-Con + Mario Kart 8 Deluxe (Full Game Download) & Animal Crossing: New Horizons (Disc) Game Bundle",
+     "brand": "Nintendo",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B072HJW41C",
+     "title": "Nintendo Switch 3 Items Bundle: Nintendo Switch 32GB Gaming Console with Gray Joy-Con, 64GB MicroSD Memory Card, and Mario Kart 8 Deluxe",
+     "brand": "Nintendo",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B07VGRJDFY",
+     "title": "Nintendo Switch with Neon Blue and Neon Red Joy\u2011Con - HAC-001(-01)",
+     "brand": "Nintendo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07RGFF98S",
+     "title": "Nintendo Switch 32GB Console Video Games w/ 32GB Memory Card | Neon Red/Neon Blue Joy-Con | 1080p Resolution | 802.11ac WiFi | HDMI | Surround Sound | IR Motion Camera",
+     "brand": "Nintendo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07YZQSC5Y",
+     "title": "Nintendo Switch w/ Gray Joy-Con + Mario Kart 8 Deluxe (Full Game Download) - Switch",
+     "brand": "Nintendo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07YFKM7N6",
+     "title": "Nintendo 32GB Switch with Gray Joy-Con Controllers - with SanDisk 128GB UHS-I microSDXC Memory Card for The Switch",
+     "brand": "Nintendo",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B087JR596S",
+     "title": "2020 Switch with Neon Blue and Red Controllers w/ 69 Value 13in1 Supper Kit Case (Earphone, LCD Film, Card Case, Silicon Case x 2pcs, Carry Bag, Wiping Cloth etc.)",
+     "brand": "HESVAP",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07H9HDDK7",
+     "title": "Nintendo Switch Console Bundle- Pikachu & Eevee Edition with Pokemon: Let's Go, Pikachu! + Poke Ball Plus",
+     "brand": "Nintendo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B07H9HH4VS",
+     "title": "Nintendo Switch Console Bundle - Pikachu & Eevee Edition with Pokemon: Let's Go, Eevee! + Poke Ball Plus",
+     "brand": "Nintendo",
+     "label": "Exact"
+    },
+    {
+     "product_id": "B08B3XMK2F",
+     "title": "Nintendo Switch w/ Red & Blue Joy-Con + Animal Crossing (New Horizons) Game Bundle",
+     "brand": "Nintendo",
+     "label": "Substitute"
+    },
+    {
+     "product_id": "B086XGHNB1",
+     "title": "Nintendo Switch Lite - Gray with 128GB SD Card for Nintendo Switch",
+     "brand": "Nintendo",
+     "label": "Substitute"
+    }
+   ],
+   "others": {
+    "bge": 0.7011,
+    "qwen3": 0.6983,
+    "teacher": 0.7163
+   },
+   "headline": "Puts the Switch Lite first",
+   "suit": "consoles"
+  }
+ ]
+}
